@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # install_agents_skill.sh
-# 把本目录的 AGENTS.md 与 .agents/ 安装到目标项目。
-# 新版复制并核对成功后再替换 AGENTS.md 与 .agents/，不保留旧 .agents/ 中的多余文件。
-# 覆盖前默认把目标原有的 AGENTS.md 和 .agents/ 备份到临时目录。
+# 把本目录的 AGENTS.md、CLAUDE.md、GEMINI.md 与 .agents/ 安装到目标项目。
+# 新版复制并核对成功后再替换 AGENTS.md、CLAUDE.md、GEMINI.md 与 .agents/，不保留旧 .agents/ 中的多余文件。
+# 覆盖前默认把目标原有的 AGENTS.md、CLAUDE.md、GEMINI.md 和 .agents/ 备份到临时目录。
 # 实际安装使用 flock，防止同时安装到同一个目标项目。
 #
 # 用法：
@@ -28,9 +28,9 @@ usage() {
   install_agents_skill.sh [选项] project <项目名>
   install_agents_skill.sh --list-projects
 
-把 AGENTS.md 与 .agents/ 拷贝到目标项目。先准备并核对新版，再替换旧文件，切换失败时恢复原文件。
+把 AGENTS.md、CLAUDE.md、GEMINI.md 与 .agents/ 拷贝到目标项目。先准备并核对新版，再替换旧文件，切换失败时恢复原文件。
 上次安装中断时，重跑会先处理上次的暂存状态。
-覆盖前默认备份目标原有的 AGENTS.md 与 .agents/。
+覆盖前默认备份目标原有的 AGENTS.md、CLAUDE.md、GEMINI.md 与 .agents/。
 
 参数:
   目标项目路径        绝对或相对路径（相对路径按当前目录解析）
@@ -112,6 +112,8 @@ if [ -z "$TARGET" ]; then usage >&2; die "缺少目标：要么给一个项目�
 
 # ---------- 校验源 ----------
 [ -f "$SRC_DIR/AGENTS.md" ] || die "源目录里没有 AGENTS.md：$SRC_DIR"
+[ -f "$SRC_DIR/CLAUDE.md" ] || die "源目录里没有 CLAUDE.md：$SRC_DIR"
+[ -f "$SRC_DIR/GEMINI.md" ] || die "源目录里没有 GEMINI.md：$SRC_DIR"
 [ -d "$SRC_DIR/.agents" ]   || die "源目录里没有 .agents/：$SRC_DIR"
 
 # ---------- 校验目标 ----------
@@ -137,10 +139,10 @@ path_exists() {
 }
 
 if [ "$DRY_RUN" -eq 1 ]; then
-  if [ "$DO_BACKUP" -eq 1 ] && { path_exists "$DST/AGENTS.md" || path_exists "$DST/.agents"; }; then
+  if [ "$DO_BACKUP" -eq 1 ] && { path_exists "$DST/AGENTS.md" || path_exists "$DST/CLAUDE.md" || path_exists "$DST/GEMINI.md" || path_exists "$DST/.agents"; }; then
     echo "[dry-run] 会备份原有文件到：${TMPDIR:-/tmp}/agents-skill-backup-$(basename "$DST")-*"
   fi
-  echo "[dry-run] 会先复制并核对新版，再替换：$DST/AGENTS.md 和 $DST/.agents/"
+  echo "[dry-run] 会先复制并核对新版，再替换：$DST/AGENTS.md、$DST/CLAUDE.md、$DST/GEMINI.md 和 $DST/.agents/"
   echo "[dry-run] 未写入任何文件。"
   exit 0
 fi
@@ -164,6 +166,8 @@ restore_entry() {
 restore_install() {
   local stage="$1" recovery_failed=0
   restore_entry "$stage" AGENTS.md || recovery_failed=1
+  restore_entry "$stage" CLAUDE.md || recovery_failed=1
+  restore_entry "$stage" GEMINI.md || recovery_failed=1
   restore_entry "$stage" .agents || recovery_failed=1
   if [ "$recovery_failed" -eq 1 ]; then
     die "自动恢复失败，请检查目标文件，原文件和临时文件保留在：$stage"
@@ -203,6 +207,12 @@ recover_previous_install
 if path_exists "$DST/AGENTS.md" && [ ! -f "$DST/AGENTS.md" ] && [ ! -L "$DST/AGENTS.md" ]; then
   die "目标 AGENTS.md 不是文件：$DST/AGENTS.md" 2
 fi
+if path_exists "$DST/CLAUDE.md" && [ ! -f "$DST/CLAUDE.md" ] && [ ! -L "$DST/CLAUDE.md" ]; then
+  die "目标 CLAUDE.md 不是文件：$DST/CLAUDE.md" 2
+fi
+if path_exists "$DST/GEMINI.md" && [ ! -f "$DST/GEMINI.md" ] && [ ! -L "$DST/GEMINI.md" ]; then
+  die "目标 GEMINI.md 不是文件：$DST/GEMINI.md" 2
+fi
 if path_exists "$DST/.agents" && [ ! -d "$DST/.agents" ] && [ ! -L "$DST/.agents" ]; then
   die "目标 .agents 不是目录：$DST/.agents" 2
 fi
@@ -234,13 +244,15 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 mkdir -- "$STAGE_DIR/preparing" "$STAGE_DIR/new" "$STAGE_DIR/old"
-cp -a -- "$SRC_DIR/AGENTS.md" "$SRC_DIR/.agents" "$STAGE_DIR/new/"
+cp -a -- "$SRC_DIR/AGENTS.md" "$SRC_DIR/CLAUDE.md" "$SRC_DIR/GEMINI.md" "$SRC_DIR/.agents" "$STAGE_DIR/new/"
 cmp -s -- "$SRC_DIR/AGENTS.md" "$STAGE_DIR/new/AGENTS.md" || die "新版 AGENTS.md 核对失败"
+cmp -s -- "$SRC_DIR/CLAUDE.md" "$STAGE_DIR/new/CLAUDE.md" || die "新版 CLAUDE.md 核对失败"
+cmp -s -- "$SRC_DIR/GEMINI.md" "$STAGE_DIR/new/GEMINI.md" || die "新版 GEMINI.md 核对失败"
 diff -qr --no-dereference -- "$SRC_DIR/.agents" "$STAGE_DIR/new/.agents" || die "新版 .agents 核对失败"
 
-if [ "$DO_BACKUP" -eq 1 ] && { path_exists "$DST/AGENTS.md" || path_exists "$DST/.agents"; }; then
+if [ "$DO_BACKUP" -eq 1 ] && { path_exists "$DST/AGENTS.md" || path_exists "$DST/CLAUDE.md" || path_exists "$DST/GEMINI.md" || path_exists "$DST/.agents"; }; then
   BACKUP_DIR="$(mktemp -d -- "${TMPDIR:-/tmp}/agents-skill-backup-$(basename "$DST")-XXXXXXXX")"
-  for entry in AGENTS.md .agents; do
+  for entry in AGENTS.md CLAUDE.md GEMINI.md .agents; do
     if path_exists "$DST/$entry"; then
       cp -a -- "$DST/$entry" "$BACKUP_DIR/"
     fi
@@ -250,7 +262,7 @@ if [ "$DO_BACKUP" -eq 1 ] && { path_exists "$DST/AGENTS.md" || path_exists "$DST
 fi
 
 mv -T -- "$STAGE_DIR/preparing" "$STAGE_DIR/switching"
-for entry in .agents AGENTS.md; do
+for entry in .agents GEMINI.md CLAUDE.md AGENTS.md; do
   if path_exists "$DST/$entry"; then
     mv -T -- "$DST/$entry" "$STAGE_DIR/old/$entry"
   fi
@@ -264,6 +276,8 @@ DST_N=$(find "$DST/.agents" -type f | wc -l | tr -d ' ')
 echo
 echo "安装完成"
 echo "  AGENTS.md：$DST/AGENTS.md"
+echo "  CLAUDE.md：$DST/CLAUDE.md"
+echo "  GEMINI.md：$DST/GEMINI.md"
 echo "  .agents/：$DST/.agents/（源 $SRC_N 个文件，目标现有 $DST_N 个）"
 if [ -n "$BACKUP_DIR" ]; then
   echo "  备份：$BACKUP_DIR"
