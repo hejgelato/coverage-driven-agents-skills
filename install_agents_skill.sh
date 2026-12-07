@@ -45,8 +45,8 @@ usage() {
 
 示例:
   ./install_agents_skill.sh ~/work/order-service
-  ./install_agents_skill.sh project my-project
-  ./install_agents_skill.sh -p my-project
+  ./install_agents_skill.sh project codeline2
+  ./install_agents_skill.sh -p codeline2
 
 装完先读目标项目的 AGENTS.md，按当前任务进入对应流程。
 EOF
@@ -54,9 +54,10 @@ EOF
 
 # ---------- 预置项目 ----------
 # 新增常用项目只改下面这一处（需要 bash 4+）。名字用短名，路径写绝对路径。
-declare -A PRESETS=()
-# 按需添加本机项目，例如：
-# PRESETS[my-project]="/absolute/path/to/my-project"
+declare -A PRESETS=(
+  [codeline2]="/mnt/d/wsl_space/gcz/codeline2"
+  [codes]="/mnt/d/codes"
+)
 
 preset_path() {
   if [ -z "${PRESETS[$1]:-}" ]; then return 1; fi
@@ -86,7 +87,7 @@ while [ $# -gt 0 ]; do
     -l|--list-projects) preset_names; exit 0 ;;
     project)
       shift
-      if [ $# -eq 0 ]; then die "project 后面要写项目名，例：project my-project"; fi
+      if [ $# -eq 0 ]; then die "project 后面要写项目名，例：project codeline2"; fi
       PROJECT="$1"
       ;;
     --) shift; break ;;
