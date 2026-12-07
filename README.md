@@ -1,10 +1,10 @@
-# Coverage-Driven Agents
+# Coverage-Driven Agents SKILLs
 
 > **A software-engineering workflow that makes AI coding agents prove completeness—not merely produce code.**
 
 [License and copyright](LICENSE.md)
 
-Coverage-Driven Agents connects requirements, specifications, project facts, implementation, review, executable checks, verification environments, and delivery into one maintainable closed loop.
+Coverage-Driven Agents SKILLs connects requirements, specifications, project facts, implementation, review, executable checks, verification environments, and delivery into one maintainable closed loop.
 
 Most AI coding workflows can produce a plausible patch. They are much weaker at answering the questions that determine whether the work is actually complete:
 
@@ -19,6 +19,26 @@ Most AI coding workflows can produce a plausible patch. They are much weaker at 
 This project turns those questions into explicit engineering assets and repeatable workflows. It does not treat green tests as proof of coverage. It first establishes **what the project contains that must be covered**, then maps specifications, implementation, review evidence, and runnable checks back to that denominator.
 
 The goal is not more documents, more tests, or more agent activity. The goal is **trustworthy coverage**.
+
+## Why this project exists
+
+Code generation is no longer the hardest problem in AI-assisted development. The ultimate bottleneck is **verification**.
+
+An agent can produce thousands of lines of plausible code in minutes, yet still struggle to prove that it understood the whole requirement, found every affected execution path, covered the important data and behavior combinations, and actually exercised the production code that carries the business rule. A green test suite may only mean that the tests which happened to exist have passed. It says nothing about requirements that were never written, entrypoints that were never discovered, assertions that observed the wrong result, or tests that silently executed zero relevant cases.
+
+Real-world evidence shows why generation speed alone is not enough:
+
+- In GitHub's controlled experiment, developers using Copilot completed a bounded JavaScript HTTP-server task **55% faster**. That is a real generation advantage—but the task also had fixed instructions and an automated correctness suite, exactly the verification structure that open-ended project work often lacks. [GitHub research](https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/)
+- METR randomized 246 tasks performed by experienced developers in mature repositories. Developers believed AI had made them about **20% faster**, while measured completion time was actually **19% longer**. Fast-looking progress did not translate into faster verified completion. [METR study](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)
+- Google's 2024 DORA research associated each 25% increase in AI adoption with an estimated **1.5% reduction in delivery throughput** and **7.2% reduction in delivery stability**. DORA explicitly pointed back to small batches and robust testing: producing code faster does not automatically make delivery safer. [DORA report](https://dora.dev/research/2024/dora-report/2024-dora-accelerate-state-of-devops-report.pdf)
+- GitClear analyzed **153 million changed lines** and reported rising copy/paste activity and code churn, with 2024 churn projected at roughly twice its 2021 level. This observational study does not prove that AI alone caused the change, but it illustrates the maintainability risk when code production grows faster than consolidation and review. [GitClear report](https://gitclear-public.s3.us-west-2.amazonaws.com/Coding-on-Copilot-2024-Developer-Research.pdf)
+- Veracode tested more than 100 models across four languages and found known security flaws in **45% of generated-task outputs**. The report also notes that it measured security rather than full functional correctness—another reminder that code which compiles or passes one class of checks is not fully verified. [Veracode report](https://www.veracode.com/wp-content/uploads/October-2025-GenAI-Code-Security-Report-Update.pdf)
+
+This becomes harder in real projects. Business behavior is distributed across APIs, database tables, background jobs, queues, workers, scripts, external services, caches, permissions, retries, and recovery paths. The verification environment may be incomplete, shared state may pollute evidence, mocks may bypass the production responsibility point, and an agent may not even know what it failed to inspect.
+
+Coverage-Driven Agents SKILLs turns verification from an informal final step into a maintained engineering system. It establishes what the project contains, defines what correct means, maps that scope to executable Checks, runs them in a controlled environment, reviews whether they would catch the wrong implementation, and keeps every uncovered or unverifiable range visible.
+
+The ambition is simple: AI should not merely generate a convincing change. It should be able to explain—and produce evidence for—why the change is complete and correct.
 
 ## Coverage at a glance / 覆盖闭环一图看懂
 
@@ -251,7 +271,7 @@ Run coverage-init for this project.
 
 ### From code generation to engineering confidence
 
-Generating code is easy. Knowing that the right behavior was understood, implemented, reviewed, and actually verified is the hard part. Coverage-Driven Agents turns an AI-generated patch into a traceable engineering result:
+Generating code is easy. Knowing that the right behavior was understood, implemented, reviewed, and actually verified is the hard part. Coverage-Driven Agents SKILLs turns an AI-generated patch into a traceable engineering result:
 
 ```text
 requirement → project fact → implementation → executable evidence
@@ -305,11 +325,31 @@ Coverage is pursued as a direction, not imposed as an impossible gate. The workf
 
 [使用许可与版权说明](LICENSE.md)
 
-Coverage-Driven Agents 将需求、规格、项目事实、实现、Review、可执行 Checks、验证环境和交付收尾连接成一套可长期维护的闭环。
+Coverage-Driven Agents SKILLs 将需求、规格、项目事实、实现、Review、可执行 Checks、验证环境和交付收尾连接成一套可长期维护的闭环。
 
 大多数 AI 编程流程擅长生成“看起来合理”的代码修改，却不能稳定回答：Agent 是否理解了完整需求？是否找到所有接口、任务、脚本、worker 和消费者？是否覆盖关键表、字段、状态、约束和副作用？测试能否在实现错误时真正失败？还有什么被遗漏？
 
 这套流程不把“测试全绿”直接等同于“项目已经覆盖”。它先建立项目的覆盖分母，再让规格、实现、Review 和可运行 Checks 逐项映射回分母。目标不是更多文档、更多测试或更多 Agent 工作量，而是**可信的覆盖**。
+
+## 为什么会有这个项目
+
+当大模型已经能够快速生成大量代码，AI 编程真正的终极难题就不再是“能不能写出来”，而是**如何验证它真的做对、做全了**。
+
+Agent 可以在几分钟内生成数千行看起来合理的代码，却很难证明自己理解了完整需求、找到了所有受影响的执行路径、覆盖了关键数据和行为组合，并且测试确实经过了承担业务规则的生产代码。测试全绿可能只表示“刚好存在的那些测试通过了”，并不能发现从未写进规格的需求、从未被扫描到的入口、观察错结果的断言，或者实际执行数量为零的假绿。
+
+一些公开研究已经展示了“写得快”和“交付可信”之间的落差：
+
+- GitHub 的受控实验中，使用 Copilot 的开发者完成一个边界明确的 JavaScript HTTP 服务任务时快了 **55%**。这个速度提升是真实的，但该实验同时提供了固定需求和自动正确性测试——恰恰是开放式真实项目经常缺失的验证结构。[GitHub 研究](https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/)
+- METR 让熟悉成熟开源项目的开发者随机完成 246 个真实任务。开发者主观认为 AI 让自己快了约 **20%**，实测完成时间却增加了 **19%**。看起来推进很快，不等于更快得到经过验证的完成结果。[METR 研究](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)
+- Google 2024 年 DORA 研究发现，AI 使用率每增加 25%，交付吞吐量估计下降 **1.5%**，交付稳定性估计下降 **7.2%**。DORA 特别重新强调了小批次和健壮测试：代码生成更快，不会自动让交付更安全。[DORA 报告](https://dora.dev/research/2024/dora-report/2024-dora-accelerate-state-of-devops-report.pdf)
+- GitClear 分析了 **1.53 亿行代码变更**，观察到复制粘贴和代码 churn 上升，2024 年 churn 预计约为 2021 年的两倍。这项观察性研究不能证明变化全部由 AI 导致，但它展示了代码产出速度超过重构、合并和 Review 能力时，项目如何逐渐形成维护负担。[GitClear 报告](https://gitclear-public.s3.us-west-2.amazonaws.com/Coding-on-Copilot-2024-Developer-Research.pdf)
+- Veracode 测试了四种语言、100 多个模型，发现 **45% 的生成任务结果包含已知安全缺陷**。报告同时说明它只评估安全性，没有证明完整的功能正确性——能编译、能运行或通过一类检查，都不等于已经完成验证。[Veracode 报告](https://www.veracode.com/wp-content/uploads/October-2025-GenAI-Code-Security-Report-Update.pdf)
+
+真实互联网项目让验证更加困难。业务分散在接口、数据库表和字段、定时任务、队列、worker、脚本、外部服务、缓存、权限、重试和恢复链路中。验证环境可能不完整，共享数据可能污染证据，mock 可能绕过真正的生产责任点，而大模型甚至不知道自己还有哪些地方没有检查。
+
+Coverage-Driven Agents SKILLs 把验证从开发末尾的一次临时动作，变成一套可长期维护的工程系统：先确定项目到底有什么需要覆盖，再用规格说明什么才是正确结果，把范围映射成可运行 Checks，在受控环境中实际执行，Review 这些检查能否拦住错误实现，并让所有尚未覆盖或暂时无法验证的范围持续可见。
+
+它追求的不是让 AI 生成一份更像样的修改，而是让 AI 能够说明并拿出证据：为什么这次修改是正确的、完整的。
 
 ## 两个覆盖目标
 
@@ -417,7 +457,7 @@ runner 可以是 Shell 脚本、项目命令、测试框架 target、小程序�
 
 ### 从“生成代码”走向“工程可信”
 
-生成代码并不难，真正困难的是确认：需求有没有理解完整、正确行为有没有真正实现、Review 有没有发现遗漏、验证是否实际执行。Coverage-Driven Agents 把一份 AI 生成的修改连接成可追溯的工程结果：
+生成代码并不难，真正困难的是确认：需求有没有理解完整、正确行为有没有真正实现、Review 有没有发现遗漏、验证是否实际执行。Coverage-Driven Agents SKILLs 把一份 AI 生成的修改连接成可追溯的工程结果：
 
 ```text
 需求 → 项目事实 → 实现 → 可执行证据
@@ -479,7 +519,7 @@ Checks 在登记的验证环境中运行，环境提供明确的服务、账号�
 
 ### 这是一套要长期使用的流程，而不是一份看起来完美的文档
 
-覆盖是持续逼近的方向，不是一个高到无法达到、最终逼人摆烂的门槛。Coverage-Driven Agents 拒绝虚假的确定性，但也不会把每个不完美都变成停止工作的理由。
+覆盖是持续逼近的方向，不是一个高到无法达到、最终逼人摆烂的门槛。Coverage-Driven Agents SKILLs 拒绝虚假的确定性，但也不会把每个不完美都变成停止工作的理由。
 
 它的价值来自两点同时成立：
 
