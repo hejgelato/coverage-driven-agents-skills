@@ -2,11 +2,7 @@
 
 > **A software-engineering workflow that makes AI coding agents prove completeness—not merely produce code.**
 
-Created and maintained by **[hejgelato](https://github.com/hejgelato)**.
-
-You may download, modify, and use this workflow personally or internally, including for commercial development. Redistribution, republication, mirroring, resale, and releasing modified versions are not permitted. Software and other work products created by using this workflow are not restricted.
-
-This is a **source-available project, not an open-source project**. See [LICENSE.md](LICENSE.md) and [NOTICE.md](NOTICE.md).
+[License and copyright](LICENSE.md)
 
 Coverage-Driven Agents connects requirements, specifications, project facts, implementation, review, executable checks, verification environments, and delivery into one maintainable closed loop.
 
@@ -307,11 +303,7 @@ Coverage is pursued as a direction, not imposed as an impossible gate. The workf
 
 > **一套让 AI 编程 Agent 证明“做全了”，而不只是“写完了代码”的软件工程流程。**
 
-由 **[hejgelato](https://github.com/hejgelato)** 原创并维护。
-
-任何个人或组织均可下载、修改并在个人或内部项目中使用本流程，包括用于商业软件开发；但不得再次发布、分发、镜像、转卖、重新打包，也不得发布修改版或将其冒充为自己的原创成果。
-
-使用本流程开发出来的软件和其他工作成果不受本许可证限制。本项目是**源码可见项目，不是开源项目**。详见 [LICENSE.md](LICENSE.md) 与 [NOTICE.md](NOTICE.md)。
+[使用许可与版权说明](LICENSE.md)
 
 Coverage-Driven Agents 将需求、规格、项目事实、实现、Review、可执行 Checks、验证环境和交付收尾连接成一套可长期维护的闭环。
 
