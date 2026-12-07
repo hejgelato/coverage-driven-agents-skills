@@ -317,6 +317,10 @@ Scripts are better at identifier uniqueness, reference integrity, runner aggrega
 
 Coverage is pursued as a direction, not imposed as an impossible gate. The workflow refuses false confidence without turning every imperfection into a reason to give up. Its value comes from being rigorous enough to build trust and practical enough to remain part of everyday development.
 
+## Feedback from real-world use
+
+If you use these skills in a real project, feedback about missing coverage, excessive process cost, unclear instructions, runner behavior, or verification failures is especially valuable. Contact: [helloyourself@gmail.com](mailto:helloyourself@gmail.com?subject=Coverage-Driven%20Agents%20SKILLs%20Feedback).
+
 ---
 
 # 覆盖驱动的 Agent 开发流程
@@ -525,3 +529,7 @@ Checks 在登记的验证环境中运行，环境提供明确的服务、账号�
 
 > 足够严谨，能够建立信任；<br>
 > 足够实用，能够进入每一天的开发。
+
+## 使用意见反馈
+
+如果你在真实项目中使用了这套 Skills，欢迎反馈覆盖遗漏、流程负担、文案歧义、runner 行为或验证失败等实际问题。联系邮箱：[helloyourself@gmail.com](mailto:helloyourself@gmail.com?subject=Coverage-Driven%20Agents%20SKILLs%20使用反馈)。
