@@ -1,0 +1,7 @@
+interface:
+  display_name: "项目覆盖铺底"
+  short_description: "从验证环境到规格、Checks 和实际运行的全项目覆盖核对"
+  default_prompt: "使用 $coverage-init 核对并补齐这个旧项目的规格与测试覆盖基线，并实际运行可执行检查。"
+
+policy:
+  allow_implicit_invocation: false
