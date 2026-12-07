@@ -106,6 +106,26 @@ Closeout and permanent-document update
 
 ## Existing-project baseline
 
+In this project, **baseline reconstruction** means rebuilding the minimum trustworthy map that lets an agent understand and verify an existing system. It is not a rewrite, a migration exercise, or a summary generated from filenames. The agent investigates the current code, schemas, registrations, runtime entrypoints, data access, specifications, and existing tests, then records what can be supported by evidence.
+
+The four denominators give baseline reconstruction a concrete boundary:
+
+| Denominator | The question it answers during baseline reconstruction |
+|---|---|
+| E — Execution entrypoints | From where can the system independently begin business execution? |
+| D — Data and constraints | Which business-significant data, states, constraints, and read/write paths affect the result? |
+| X — Execution relationships | How do entrypoints, jobs, consumers, workers, and external systems hand work and data to one another? |
+| B — Behavior denominator | Which representative states, object relationships, combinations, orders, and recovery conditions change the business conclusion? |
+
+E/D/X/B are not documentation categories invented after the fact. They are the denominator used to determine whether specifications and Checks cover the real project. Specifications explain the correct result for these items; Checks provide runnable evidence; gaps remain explicit when either side is missing.
+
+Baseline reconstruction therefore proceeds in two connected layers:
+
+1. `specs-init` discovers the project denominator and restores the specification baseline.
+2. `checks-init` independently rechecks that denominator, maps it to C/J, and establishes runnable verification.
+
+When both layers already exist but their reliability is uncertain, `coverage-init` runs the whole environment-to-evidence loop. Valid existing assets are retained; only missing, stale, contradictory, or non-executable scope is repaired.
+
 ### `specs-init`
 
 Inventories functionality, scans entrypoints, schemas and data access, reconstructs execution relationships, identifies conclusion-changing behavior, builds E/D/X/B, restores specifications, records deviations and pending decisions, and independently rescans all four denominator categories.
@@ -193,16 +213,53 @@ Run coverage-init for this project.
 
 ## Design principles
 
-- Coverage is an engineering direction, not an impossible gate that encourages giving up.
-- Long-lived asset quality takes priority over speed.
-- Missing evidence remains visible; local uncertainty blocks only affected scope.
-- Unit tests and project Checks complement each other.
-- Green execution is not proof of good assertions.
-- Existing valid assets are reused; equivalent Checks are not duplicated for counts.
-- Verification runs in controlled environments, never production.
-- Automation performs mechanical reconciliation; agents perform semantic review.
-- Developers decide product ambiguity and authorize sensitive actions.
-- The process must remain practical enough to use continuously.
+### From code generation to engineering confidence
+
+Generating code is easy. Knowing that the right behavior was understood, implemented, reviewed, and actually verified is the hard part. Coverage-Driven Agents turns an AI-generated patch into a traceable engineering result:
+
+```text
+requirement → project fact → implementation → executable evidence
+```
+
+### Make invisible omissions measurable
+
+Most missing behavior is never represented anywhere, so green tests cannot reveal it. E, D, X, and B establish a project denominator for entrypoints, data, execution relationships, and conclusion-changing behavior. Coverage can therefore be evaluated against the real project, not against the tests someone happened to write.
+
+### Specifications that explain the system, not just the ticket
+
+A good specification does more than restate a request. It connects the request to roles, permissions, data, states, failures, background execution, and existing behavior. Future agents can understand the system instead of rediscovering it from scratch in every session.
+
+### Tests that prove something, not runners that merely turn green
+
+The workflow asks whether a Check drives the intended condition, passes through the real production responsibility point, observes the correct result, and fails when the implementation is wrong. Executed counts, runner behavior, mocks, fixtures, and assertions are reviewed so that “green” means evidence rather than ceremony.
+
+### A controlled environment makes autonomous verification possible
+
+Checks run in a registered verification environment with known services, accounts, representative data, reset procedures, substitutes, and resource isolation. The purpose is not merely to avoid production. It is to let agents safely and repeatedly run automated verification, reproduce failures, inspect data, and obtain comparable evidence without waiting for a developer to perform manual steps.
+
+### Recover confidence in existing projects
+
+Legacy projects rarely begin with complete specifications and a trusted test baseline. `specs-init`, `checks-init`, and `coverage-init` reconstruct the system from code, schemas, runtime entrypoints, data access, and existing tests—while preserving valid assets instead of rebuilding everything.
+
+### Gaps remain visible without stopping all progress
+
+Unknown product decisions, missing coverage, environment limitations, `FAIL`, and `BLOCKED` are recorded according to their real meaning. A local problem blocks only the affected scope. Verified work continues, while every unresolved area retains evidence and a clear recovery entrypoint.
+
+### Quality compounds over time
+
+Specifications, denominators, Checks, runners, and environment documentation are long-lived assets. Every completed task improves the next agent’s starting point, reduces repeated investigation, and makes future changes safer instead of accumulating more undocumented behavior.
+
+### High coverage without process explosion
+
+The workflow does not create one test per field, one agent per checklist item, or a full-project audit for every change. Equivalent checks are combined, existing evidence is reused, and daily development maintains only affected scope. Full reconstruction happens only when explicitly requested.
+
+### Automation handles repetition; agents handle meaning
+
+Scripts are better at identifier uniqueness, reference integrity, runner aggregation, and repeatable commands. Agents are better at understanding business conclusions, discovering hidden behavior, and judging whether evidence proves the specification. Each does the work it is suited for.
+
+### Built to be used, not merely admired
+
+Coverage is pursued as a direction, not imposed as an impossible gate. The workflow refuses false confidence without turning every imperfection into a reason to give up. Its value comes from being rigorous enough to build trust and practical enough to remain part of everyday development.
 
 ---
 
@@ -262,6 +319,28 @@ B 不展开输入和状态的笛卡尔积。只有行为会改变允许或拒绝
 
 ## 旧项目铺底
 
+这套流程里的**铺底**，是为旧项目重建一份最小但可信的系统地图，让 Agent 之后能理解项目、判断有没有漏项，并实际运行验证。它不是重写项目，不是文档搬家，也不是看文件名生成一份看起来齐全的摘要。
+
+铺底会核对当前代码、schema、注册关系、运行入口、数据读写、现有规格和测试，只把有证据支持的内容写进基线。
+
+E、D、X、B 为铺底划定了可检查的边界：
+
+| 分母 | 铺底时它要回答的问题 |
+|---|---|
+| E—执行入口 | 系统可以从哪些位置独立开始业务执行？ |
+| D—数据与约束 | 哪些业务数据、状态、约束和读写路径会影响结果？ |
+| X—执行关系 | 入口、任务、消费者、worker 和外部系统如何交接工作与数据？ |
+| B—行为分母 | 哪些代表性状态、对象关系、组合、顺序和恢复条件会改变业务结论？ |
+
+E/D/X/B 不是为了把文档分成四类，而是用来判断“真实项目是否已经被规格和 Checks 覆盖”的分母。规格为它们说清正确结果，Checks 为它们提供可运行证据；任何一边缺失，都会留下明确缺口。
+
+铺底因此分成两层闭环：
+
+1. `specs-init` 发现项目分母，还原规格基线。
+2. `checks-init` 从验证角度独立核对分母，建立 C/J 映射和可运行验证。
+
+如果两层已经部分存在，但整体可信度仍然不确定，使用 `coverage-init` 跑通从验证环境到最终证据的全链路。已经可信的资产继续复用，只修复缺失、过期、矛盾或无法执行的范围。
+
 - **`specs-init`：** 枚举功能，扫描入口、schema、迁移、ORM、SQL 和读写点，还原执行关系和行为分母，建立 E/D/X/B，恢复规格，并独立反扫核对。
 - **`checks-init`：** 在正确规格判据建立后，从验证角度重新核对 E/D/X/B，运行和评估既有测试，补充 Checks 和执行旅程，建立 AC/E/D/X/B 到 C/J 的映射，修复 runner 和验证环境。
 - **`coverage-init`：** 在项目已有部分规格和 Checks 但整体覆盖仍不可信时，串联 `env-craft → specs-init → checks-init → 实际运行 → 收尾`，复用可信资产，修复缺失、过期、矛盾或无法执行的范围。
@@ -304,12 +383,73 @@ runner 可以是 Shell 脚本、项目命令、测试框架 target、小程序�
 
 ## 设计原则
 
-- 覆盖是持续逼近的工程目标，不是达不到就摆烂的机械门槛。
-- 长期资产质量优先，不为速度制造低质量规格和 Checks。
-- 缺少的证据保持可见，局部不确定只阻塞受影响范围。
-- 单元测试与项目 Checks 相互补充；runner 变绿不等于判据可靠。
-- 已有可信资产优先复用，不为凑数量复制等价检查。
-- Checks 只在受控验证环境运行，不在线上运行。
-- 自动化负责机械对账，Agent 负责业务语义复查。
-- 开发者负责产品裁决和敏感操作授权。
-- 流程必须能长期执行，而不是只在文档里显得完美。
+### 从“生成代码”走向“工程可信”
+
+生成代码并不难，真正困难的是确认：需求有没有理解完整、正确行为有没有真正实现、Review 有没有发现遗漏、验证是否实际执行。Coverage-Driven Agents 把一份 AI 生成的修改连接成可追溯的工程结果：
+
+```text
+需求 → 项目事实 → 实现 → 可执行证据
+```
+
+它解决的不是“Agent 会不会写代码”，而是“我们凭什么相信这次真的做对、做全了”。
+
+### 让原本看不见的遗漏变得可以衡量
+
+大量缺失行为从未被记录，因此测试全绿也无法暴露它们。E、D、X、B 分别建立执行入口、数据与约束、执行关系和行为条件的项目分母，让覆盖度能够对照真实项目判断，而不是对照“开发者刚好写下来的测试”判断。
+
+有了分母，系统才能回答：项目实际有什么？哪些已经有规格、实现和验证？还有什么被遗漏？
+
+### 规格要解释系统，而不只是复述工单
+
+好的规格不会只把用户原话换一种说法，而是把诉求连接到角色、权限、数据、状态、失败、后台执行和既有行为。后续 Agent 可以直接理解系统，不必每次换会话、换模型或换开发者后重新从代码猜一遍业务。
+
+### 要能拦住错误，而不只是让 runner 变绿
+
+这套流程会检查一条 Check 是否真正驱动了目标条件、是否经过生产代码中承担规则的责任点、是否观察了正确结果，以及恢复错误实现后是否真的失败。
+
+实际执行数、runner 包装、mock、fixture、断言和观察点都会进入 Review。这样“绿色”才代表取得了证据，而不是测试仪式已经走完。
+
+### 受控验证环境让 Agent 真正具备自主验证能力
+
+Checks 在登记的验证环境中运行，环境提供明确的服务、账号、代表性数据、重置方法、受控替身和资源隔离。
+
+它的目的不只是“不要跑线上”，而是让 Agent 能够安全、重复地自动运行 Checks，自己准备和恢复验证数据，稳定复现失败，查询数据库和其他可观察结果，并获得前后可比较的证据。
+
+验证环境把 Agent 从“只能建议怎么测”，推进到“能够实际完成验证”。
+
+### 让缺乏文档的旧项目重新获得可信基线
+
+真实旧项目通常没有完整规格，也无法确认现有测试到底覆盖了什么。`specs-init`、`checks-init` 和 `coverage-init` 会从代码、schema、运行入口、数据读写和已有测试中重新还原项目，同时复用仍然正确的资产，而不是简单推倒重建。
+
+### 缺口保持可见，但不会拖死整个项目
+
+待裁决问题、覆盖缺口、环境缺口、`FAIL` 和 `BLOCKED` 按真实含义分别记录。局部问题只阻塞受影响范围，其他已经调查、实现和验证的内容继续推进。
+
+每个未完成范围都保留证据、影响和恢复入口，因此不会为了继续流程把问题假装成正确规则，也不会因为一个问题暂时解决不了就让整个覆盖建设停摆。
+
+### 工程资产会随着每次开发持续增值
+
+规格、分母、Checks、runner 和验证环境不是一次性任务材料，而是后续 Agent 可以持续复用的长期资产。
+
+每完成一个任务，下一次工作的起点都会更清楚：重复调查更少、遗漏更容易发现、回归验证更可靠。项目不会随着 AI 修改越来越难理解，而会持续积累可信知识和自动化证据。
+
+### 追求高覆盖，但不制造流程爆炸
+
+这套流程不会机械地为每个字段建立一条测试、为每个清单格子派一个 Agent，也不会要求每次修改都重新审计整个项目。
+
+等价检查可以合并，已有证据优先复用，日常开发只维护受影响范围；只有用户显式触发 init 时才进行完整基线恢复。覆盖度不断提高，但流程成本保持可控。
+
+### 自动化负责重复劳动，Agent 负责理解意义
+
+编号唯一性、引用完整性、runner 汇总和重复命令适合交给自动化；业务结论、隐藏行为和证据是否真的证明规格，则需要 Agent 做语义判断。
+
+两者各做擅长的部分，既避免 Agent 疲于机械核对，也避免脚本用“格式正确”冒充“业务正确”。
+
+### 这是一套要长期使用的流程，而不是一份看起来完美的文档
+
+覆盖是持续逼近的方向，不是一个高到无法达到、最终逼人摆烂的门槛。Coverage-Driven Agents 拒绝虚假的确定性，但也不会把每个不完美都变成停止工作的理由。
+
+它的价值来自两点同时成立：
+
+> 足够严谨，能够建立信任；<br>
+> 足够实用，能够进入每一天的开发。
