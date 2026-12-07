@@ -24,6 +24,46 @@ This project turns those questions into explicit engineering assets and repeatab
 
 The goal is not more documents, more tests, or more agent activity. The goal is **trustworthy coverage**.
 
+## Coverage at a glance / 覆盖闭环一图看懂
+
+```mermaid
+flowchart LR
+    subgraph DEN["Project denominator / 项目分母"]
+        E["E<br/>Execution entrypoints<br/>执行入口"]
+        D["D<br/>Data and constraints<br/>数据与约束"]
+        X["X<br/>Execution relationships<br/>执行关系"]
+        B["B<br/>Behavior denominator<br/>行为分母"]
+    end
+
+    SPEC["Specifications + AC<br/>规格与验收标准"]
+    CODE["Implementation + unit tests<br/>实现与单元测试"]
+    REVIEW["Final-code rescan + Review<br/>最终代码反扫与 Review"]
+    CHECKS["C: Functional Checks<br/>J: Execution journeys<br/>功能检查与执行旅程"]
+    ENV["Controlled verification environment<br/>受控验证环境"]
+    EVIDENCE["Executable evidence<br/>PASS / FAIL / BLOCKED<br/>可执行证据"]
+    GAPS["Visible gaps<br/>Coverage / Environment / Decision<br/>可见缺口"]
+
+    E --> SPEC
+    D --> SPEC
+    X --> SPEC
+    B --> SPEC
+    SPEC --> CODE
+    CODE --> REVIEW
+    REVIEW --> CHECKS
+    CHECKS --> ENV
+    ENV --> EVIDENCE
+
+    REVIEW -. "actual facts / 实际事实" .-> DEN
+    SPEC -. "missing rule / 缺规格" .-> GAPS
+    CHECKS -. "missing coverage / 缺检查" .-> GAPS
+    ENV -. "missing condition / 缺环境" .-> GAPS
+    GAPS -. "repair and rerun / 补齐后重跑" .-> SPEC
+```
+
+The denominator defines what must be covered. Specifications define the correct result. Implementation and review reconcile plans with final code. C/J turn the mapped scope into runnable verification. The controlled environment produces repeatable evidence, while every missing rule, Check, or environment condition remains visible and returns to the loop.
+
+分母决定“到底要覆盖什么”；规格说清正确结果；实现与 Review 把方案对到最终代码；C/J 把映射后的范围变成可运行验证；受控环境产生可重复证据。任何缺失的规格、Checks 或环境条件都保持可见，补齐后重新进入闭环。
+
 ## Two coverage goals
 
 ### Specification coverage
