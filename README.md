@@ -16,7 +16,7 @@ Most AI coding workflows can produce a plausible patch. They are much weaker at 
 - Were the checks actually executed in the intended verification environment?
 - What remains uncovered, blocked, uncertain, or dependent on a product decision?
 
-This project turns those questions into explicit engineering assets and repeatable workflows. It does not treat green tests as proof of coverage. It first establishes **what the project contains that must be covered**, then maps specifications, implementation, review evidence, and runnable checks back to that denominator.
+Use the specifications and actual code to identify what needs coverage. Record the coverage and what each check proves in C/J, then use runner output and logs to verify the current execution.
 
 The goal is not more documents, more tests, or more agent activity. The goal is **trustworthy coverage**.
 
@@ -44,41 +44,22 @@ The ambition is simple: AI should not merely generate a convincing change. It sh
 
 ```mermaid
 flowchart LR
-    subgraph DEN["Project denominator / 项目分母"]
-        E["E<br/>Execution entrypoints<br/>执行入口"]
-        D["D<br/>Data and constraints<br/>数据与约束"]
-        X["X<br/>Execution relationships<br/>执行关系"]
-        B["B<br/>Behavior denominator<br/>行为分母"]
-    end
-
-    SPEC["Specifications + AC<br/>规格与验收标准"]
-    CODE["Implementation + unit tests<br/>实现与单元测试"]
-    REVIEW["Final-code rescan + Review<br/>最终代码反扫与 Review"]
+    SPEC["Specifications and acceptance criteria<br/>规格与验收标准"]
+    CODE["Implementation and unit tests<br/>实现与单元测试"]
+    REVIEW["E/D/X/B coverage review<br/>按入口、数据、交接和代表行为查漏"]
     CHECKS["C: Functional Checks<br/>J: Execution journeys<br/>功能检查与执行旅程"]
-    ENV["Controlled verification environment<br/>受控验证环境"]
-    EVIDENCE["Executable evidence<br/>PASS / FAIL / BLOCKED<br/>可执行证据"]
-    GAPS["Visible gaps<br/>Coverage / Environment / Decision<br/>可见缺口"]
+    RUN["Runner in the registered environment<br/>在登记环境中执行"]
+    EVIDENCE["Current results and logs<br/>本轮结果与日志"]
+    GAPS["Coverage gaps, environment gaps, and pending decisions<br/>覆盖缺口、环境缺口与待确认事项"]
 
-    E --> SPEC
-    D --> SPEC
-    X --> SPEC
-    B --> SPEC
     SPEC --> CODE
+    SPEC --> REVIEW
     CODE --> REVIEW
     REVIEW --> CHECKS
-    CHECKS --> ENV
-    ENV --> EVIDENCE
-
-    REVIEW -. "actual facts / 实际事实" .-> DEN
-    SPEC -. "missing rule / 缺规格" .-> GAPS
-    CHECKS -. "missing coverage / 缺检查" .-> GAPS
-    ENV -. "missing condition / 缺环境" .-> GAPS
-    GAPS -. "repair and rerun / 补齐后重跑" .-> SPEC
+    CHECKS --> RUN --> EVIDENCE
+    REVIEW --> GAPS
+    RUN --> GAPS
 ```
-
-The denominator defines what must be covered. E/D/X/B guide independent review from specifications and actual code. C/J record the coverage and what each check proves. Specifications define the correct result. Implementation and review reconcile plans with final code. C/J turn the mapped scope into runnable verification. The controlled environment produces repeatable evidence, while every missing rule, Check, or environment condition remains visible and returns to the loop.
-
-分母决定“到底要覆盖什么”。复查时从规格和实际代码按 E/D/X/B 查漏，覆盖关系和证明范围记入 C/J。规格说清正确结果；实现与 Review 把方案对到最终代码；C/J 把映射后的范围变成可运行验证；受控环境产生可重复证据。任何缺失的规格、Checks 或环境条件都保持可见，补齐后重新进入闭环。
 
 ## Two coverage goals
 
@@ -88,11 +69,11 @@ Specifications must not merely describe isolated requirements. Together, they ex
 
 ### Runnable Check coverage
 
-Checks must be executable in the project's registered verification environment and capable of distinguishing correct behavior from incorrect behavior. A trustworthy Check states its driver, production responsibility point, observation, pass/fail criterion, specification mapping, required resources, and actual execution evidence.
+Checks must be executable in the project's registered verification environment and capable of distinguishing correct behavior from incorrect behavior. C/J reference the relevant acceptance criteria or risks and describe what the check proves when needed. Find the test target, driver, and assertions through the runner by check ID. Read execution evidence from the current runner output or logs.
 
 A green runner is execution evidence, not proof that the coverage or assertions are good.
 
-## The coverage denominator
+## Four perspectives for coverage review
 
 Coverage cannot be evaluated without first answering: **What does this project actually contain that needs to be specified and verified?**
 
@@ -108,105 +89,37 @@ Business-significant tables, fields, states, ownership, amounts, timestamps, req
 
 Calls, task creation, event production and consumption, worker handoffs, shared-data handoffs, external calls, retries, recovery paths, and upstream/downstream contracts.
 
-### B — Behavior denominator
+### B — Representative behavior
 
 Representative conditions that change the business conclusion: state differences, object relationships, result combinations, execution order, query/write binding, intermediate-result consumption, repetition, recovery, and idempotency.
 
-B catches bugs that API enumeration and database scanning cannot expose. It is not a Cartesian product. A B item exists only when a condition changes an allow/deny decision, data terminal state, side effect, user-visible result, usable evidence, or failure/recovery branch.
+Select representative conditions that change an allow/deny decision, final data state, side effect, user-visible result, usable evidence, or failure and recovery path.
 
 ## Development loop
 
-```text
-Intent
-  ↓
-Specification
-  ↓
-Expected E / D / X / B changes
-  ↓
-Technical plan and verification arrangement
-  ↓
-Implementation + unit tests + Checks
-  ↓
-Final-code coverage reconciliation
-  ↓
-Implementation completeness review
-  ↓
-Test evidence review
-  ↓
-Quality review
-  ↓
-Run affected unit tests and Checks
-  ↓
-Closeout and permanent-document update
-```
+For low-risk work, state the scope and completion criteria, update the affected permanent documents and Checks, then run the affected unit tests and Checks and review the change. For medium- and high-risk feature work:
 
-1. **Clarify intent.** Identify the problem, expected behavior, affected users and systems, existing rules, unresolved decisions, and task boundary. Current code is not automatically treated as the correct requirement.
-2. **Update specifications.** Record requirements, acceptance criteria, permissions, state/data rules, boundaries, failures, contracts, and the affected scope. Correct expectations and implementation deviations remain separate.
-3. **Plan implementation and verification.** Identify implementation locations, callers, consumers, coverage scope, risks, test seams, environment capabilities, and observation points.
-4. **Implement code and unit tests.** Checks complement rather than replace ordinary unit tests.
-5. **Build Checks.** Map stable C/J identifiers to specifications and E/D/X/B. One Check may cover multiple items when its driver, expected result, failure state, and observation are genuinely the same.
-6. **Rescan final code.** Compare the actual code and its dependencies against C/J coverage and runner registration before formal review.
-7. **Review separately.** Check implementation completeness, test evidence, and code quality as distinct concerns. For Bugs and high-risk behavior, prove that restoring the wrong behavior would make the regression test fail.
-8. **Execute verification.** Run affected unit tests, functional Checks, journeys, and project runners in the registered verification environment—never in production.
-9. **Close the loop.** Reconcile permanent specifications, Checks, environments, contracts, indexes, gaps, and decisions. Read execution results from the current runner output or logs.
+1. Confirm the intended behavior and review the requirements and acceptance criteria (R/AC).
+2. Plan the work and check the environment needed for key acceptance criteria and final verification.
+3. Implement in steps, updating C/J and runner registration as needed. Before code review, run the project's standard unit tests for the changed modules and their direct dependencies and runnable Checks that lack valid evidence.
+4. Review implementation completeness, test evidence, and code quality. Reuse valid execution evidence, rerun the affected scope where needed, and review Checks and acceptance as applicable.
+5. Review and verify the final combination, including affected end-to-end journeys. Update permanent specifications and Checks at closeout and report remaining gaps.
 
-## Verification results
-
-- `PASS`: executed against the target implementation and passed.
-- `PASS-SUBSTITUTE`: executed with a registered substitute; only the declared scope is proven.
-- `FAIL`: actual behavior differs from the expected result.
-- `BLOCKED`: an executable Check exists, but required evidence remains unavailable after reasonable alternatives were attempted.
-- No current result: no valid execution result was produced.
-
-`BLOCKED` is a last-resort evidence state, not a substitute for missing tests, runners, drivers, observations, or test seams.
+Run the full suite when the developer or release gate requires it, a change may affect the whole project, or you cannot reliably bound its impact. See the [feature workflow](.agents/workflows/功能开发.md), [bug workflow](.agents/workflows/Bug修复.md), and [acceptance rules](.agents/skills/verify-craft/references/验收判定.md).
 
 ## Existing-project baseline
 
-In this project, **baseline reconstruction** means rebuilding the minimum trustworthy map that lets an agent understand and verify an existing system. It is not a rewrite, a migration exercise, or a summary generated from filenames. The agent investigates the current code, schemas, registrations, runtime entrypoints, data access, specifications, and existing tests, then records what can be supported by evidence.
+- **`specs-init`** groups entrypoints into features with independently observable outcomes. It restores or checks R/AC from code and runtime evidence, marks inferred current behavior, and records unresolved decisions. The lead agent allocates investigation around call chains, shared data, and workload, and selects review perspectives by batch.
+- **`checks-init`** uses reliable existing criteria where available. It builds and runs missing C/J, tests, and runner entries in the verification environment. Send only the scope with missing criteria back for specification work or a decision. Work can continue where criteria are established.
+- **`coverage-init`** combines environment checks, specification and Check baselines, full verification, and closeout. It reuses applicable evidence and records one closeout for the combined task.
 
-The four denominators give baseline reconstruction a concrete boundary:
-
-| Denominator | The question it answers during baseline reconstruction |
-|---|---|
-| E — Execution entrypoints | From where can the system independently begin business execution? |
-| D — Data and constraints | Which business-significant data, states, constraints, and read/write paths affect the result? |
-| X — Execution relationships | How do entrypoints, jobs, consumers, workers, and external systems hand work and data to one another? |
-| B — Behavior denominator | Which representative states, object relationships, combinations, orders, and recovery conditions change the business conclusion? |
-
-E/D/X/B are not documentation categories invented after the fact. They are the denominator used to determine whether specifications and Checks cover the real project. Specifications explain the correct result for these items; Checks provide runnable evidence; gaps remain explicit when either side is missing.
-
-Baseline reconstruction therefore proceeds in two connected layers:
-
-1. `specs-init` discovers the project denominator and restores the specification baseline.
-2. `checks-init` independently rechecks that denominator, maps it to C/J, and establishes runnable verification.
-
-When both layers already exist but their reliability is uncertain, `coverage-init` runs the whole environment-to-evidence loop. Valid existing assets are retained; only missing, stale, contradictory, or non-executable scope is repaired.
-
-### `specs-init`
-
-Inventories functionality, scans entrypoints, schemas and data access, reconstructs execution relationships, identifies conclusion-changing behavior, restores specifications, records deviations and pending decisions, and independently reviews coverage from all four E/D/X/B perspectives.
-
-### `checks-init`
-
-Independently rechecks E/D/X/B, runs and evaluates existing tests, reuses valid Checks, classifies invalid assets, creates missing Checks and journeys, maps AC/E/D/X/B to C/J, repairs runners and environments, and executes every valid Check that can currently run.
-
-### `coverage-init`
-
-For projects with partial assets but an uncertain baseline:
-
-```text
-env-craft → specs-init → checks-init → actual verification → closeout
-```
-
-It reuses valid assets instead of rebuilding everything. Initialization skills are explicit, user-triggered project tasks; they are not silently started during ordinary development.
+The developer triggers initialization explicitly. Work can proceed in batches. Assess specification coverage, Check coverage, and the current execution result separately. See the [baseline workflow](.agents/references/铺底.md).
 
 ## Verification environment and runners
 
-The environment may use local or remote components, but it records services, databases, accounts, representative data, reset procedures, queues, workers, caches, object storage, substitutes, readiness commands, and known gaps.
+Run standard unit tests with the project's test tools. Run system Checks and journeys in the registered verification environment, with the necessary services, account permissions, data, observation points, and reset procedures. The runner or scheduler manages shared resources through resource-level scheduling or an environment-wide lock. A zero-test run cannot pass.
 
-A runner may be a shell script, project command, test-framework target, small program, CI task, or existing scheduler. It must not turn zero execution into a false green result.
-
-Checks using shared databases, queues, caches, mock services, filesystems, or object stores declare those resources. Projects may use resource-level scheduling or one environment-wide lock. Without a scheduler, running all Checks serially is valid and preferable to unnecessary infrastructure.
+Start with the runner exit code and `CHECK-SUMMARY`. Use its log to find `CHECK-RESULT` by C/J ID and `CHECK-NOTE` for diagnostics. `PASS`, `PASS-SUBSTITUTE`, `FAIL`, and `BLOCKED` are Check results. A substitute proves only its declared scope. Use `BLOCKED` when an integrated Check still lacks required execution conditions after recovery or equivalent evidence has been tried. Runner errors and lock contention are reported separately. See the [runner protocol](.agents/skills/verify-craft/references/runner协议.md).
 
 ## Gaps remain visible
 
@@ -217,20 +130,22 @@ Checks using shared databases, queues, caches, mock services, filesystems, or ob
 ## Installation
 
 ```bash
-./install_agents_skill.sh /path/to/your/project
+bash install_agents_skill.sh /path/to/your/project
 ```
 
 This installs:
 
 ```text
 AGENTS.md
+CLAUDE.md
+GEMINI.md
 .agents/
 ```
 
 Preview without writing:
 
 ```bash
-./install_agents_skill.sh --dry-run /path/to/your/project
+bash install_agents_skill.sh --dry-run /path/to/your/project
 ```
 
 The installer prepares and verifies the new copy before replacing target files, and backs up previous workflow assets by default.
@@ -279,7 +194,7 @@ requirement → project fact → implementation → executable evidence
 
 ### Make invisible omissions measurable
 
-Most missing behavior is never represented anywhere, so green tests cannot reveal it. E, D, X, and B establish a project denominator for entrypoints, data, execution relationships, and conclusion-changing behavior. Coverage can therefore be evaluated against the real project, not against the tests someone happened to write.
+Review entrypoints, data constraints, handoffs, and representative behavior from the specifications and actual code. Then check whether existing C/J exercise those scenarios and assert the expected outcomes.
 
 ### Specifications that explain the system, not just the ticket
 
@@ -333,7 +248,7 @@ Coverage-Driven Agents SKILLs 将需求、规格、项目事实、实现、Revie
 
 大多数 AI 编程流程擅长生成“看起来合理”的代码修改，却不能稳定回答：Agent 是否理解了完整需求？是否找到所有接口、任务、脚本、worker 和消费者？是否覆盖关键表、字段、状态、约束和副作用？测试能否在实现错误时真正失败？还有什么被遗漏？
 
-这套流程不把“测试全绿”直接等同于“项目已经覆盖”。它先建立项目的覆盖分母，再让规格、实现、Review 和可运行 Checks 逐项映射回分母。目标不是更多文档、更多测试或更多 Agent 工作量，而是**可信的覆盖**。
+从规格和实际代码找出待验证行为，将覆盖关系和证明范围记入 C/J。本轮实际执行结果和取证入口查 runner 输出或日志。
 
 ## 为什么会有这个项目
 
@@ -365,84 +280,55 @@ Coverage-Driven Agents SKILLs 把验证从开发末尾的一次临时动作，�
 
 Checks 不能只是测试文件或文档里的一行。它们必须能在项目登记的验证环境中执行，并能区分正确行为和错误行为。runner 变绿只是执行证据，不能替代覆盖 Review、断言 Review 和规格对账。
 
-## 四类项目分母
+## 覆盖复查的四个视角
 
 - **E—执行入口：** API、页面、CLI、定时任务、消息消费者、worker、脚本、线程和协程等能独立开始业务执行的位置。
 - **D—数据与约束：** 数据库表和关键字段、状态、归属、金额数量、唯一性、幂等、版本、时间、缓存、索引、文件及全部有意义的读写点。
 - **X—执行关系：** 入口间调用、任务和事件的生产消费、worker 交接、共享数据交接、外部调用和重试恢复。
-- **B—行为分母：** 会改变业务结论的状态、对象关系、结果组合、执行顺序、中间结果消费、重复执行和失败恢复。
+- **B—代表行为**。 会改变业务结论的状态、对象关系、结果组合、执行顺序、中间结果消费、重复执行和失败恢复。
 
-B 不展开输入和状态的笛卡尔积。只有行为会改变允许或拒绝、数据终态、外部副作用、用户可见结果、后续可用证据，或进入不同失败、恢复和幂等分支时，才建立 B。
+选择会改变允许或拒绝、数据终态、外部副作用、用户可见结果、后续可用证据，或进入不同失败、恢复和幂等分支的代表条件。
 
 ## 日常开发闭环
 
-```text
-诉求 → 规格 → 预期 E/D/X/B → 方案与验证安排
-  → 代码、单元测试与 Checks → 最终代码反扫
-  → 实现完整度 Review → 测试取证 Review → 质量 Review
-  → 运行单元测试和 Checks → 收尾回填
-```
+低档改动写清范围和完成条件，维护受影响的永久文档和 Checks，运行受影响的单测和 Checks，由主 agent 自查。中高档功能开发按以下阶段推进。
 
-1. **诉求：** 查明问题、正确结果、受影响用户和现行规则；不把当前代码自动当成正确需求。
-2. **规格：** 记录需求、AC、权限、数据与状态规则、边界、失败、契约和受影响范围。
-3. **方案：** 确定实现位置、调用方和下游、覆盖范围、关键风险、测试接缝、环境能力和观察点。
-4. **实现：** 同时维护代码、单元测试和项目 Checks；Checks 不取代单元测试。
-5. **检查项：** 每条 Check 映射具体规格和分母，不为凑数量复制等价检查。
-6. **最终代码反扫：** 从最终代码和依赖按 E/D/X/B 查漏，核对已有 C/J 与 runner 入口。
-7. **Review：** 分别复查实现完整度、测试是否真能拦住错误，以及代码质量和整体闭环。
-8. **验证：** 运行受影响单元测试、功能 Checks、执行旅程和必要的全量 runner。
-9. **收尾：** 同步规格、Checks、验证环境、契约、索引和缺口。执行结果查本轮 runner 输出或日志。
+1. 确认预期行为，复查需求和验收标准（R/AC）。
+2. 确定实施方案，按关键 AC 和整体验收需要预检环境。
+3. 分步实现，随改动维护 C/J 和 runner 入口。代码 Review 前运行改动模块及直接依赖的项目标准单测，以及缺少有效结果的可运行 Checks。
+4. 复查实现完整度、测试取证和代码质量。复用有效运行证据，按影响补跑，并完成适用的检查项 Review 和验收。
+5. 核对最终组合，执行受影响的完整旅程，收尾时回填永久规格和 Checks，说明剩余缺口。
+
+开发者或发布门禁要求、改动可能影响全局，或影响范围无法可靠界定时，运行全量检查。见[功能开发](.agents/workflows/功能开发.md)、[Bug 修复](.agents/workflows/Bug修复.md)和[验收判定](.agents/skills/verify-craft/references/验收判定.md)。
 
 ## 旧项目铺底
 
-这套流程里的**铺底**，是为旧项目重建一份最小但可信的系统地图，让 Agent 之后能理解项目、判断有没有漏项，并实际运行验证。它不是重写项目，不是文档搬家，也不是看文件名生成一份看起来齐全的摘要。
+- **`specs-init`** 按可独立验收的结果划分功能，从代码和运行证据恢复或核对 R/AC，标明反推的现状，登记待确认事项。主 agent 按调用链、共享数据和工作量分工，按批次选择复查视角。
+- **`checks-init`** 复用已有可靠判据，在验证环境补建并运行 C/J、实际测试和 runner 入口。缺判据时只退回对应范围补规格或待确认，其余范围继续建设。
+- **`coverage-init`** 串联环境核对、规格铺底、检查铺底、全量验证和收尾。有效证据可复用，组合任务统一结项。
 
-铺底会核对当前代码、schema、注册关系、运行入口、数据读写、现有规格和测试，只把有证据支持的内容写进基线。
-
-E、D、X、B 为铺底划定了可检查的边界：
-
-| 分母 | 铺底时它要回答的问题 |
-|---|---|
-| E—执行入口 | 系统可以从哪些位置独立开始业务执行？ |
-| D—数据与约束 | 哪些业务数据、状态、约束和读写路径会影响结果？ |
-| X—执行关系 | 入口、任务、消费者、worker 和外部系统如何交接工作与数据？ |
-| B—行为分母 | 哪些代表性状态、对象关系、组合、顺序和恢复条件会改变业务结论？ |
-
-E/D/X/B 不是为了把文档分成四类，而是用来判断“真实项目是否已经被规格和 Checks 覆盖”的分母。规格为它们说清正确结果，Checks 为它们提供可运行证据；任何一边缺失，都会留下明确缺口。
-
-铺底因此分成两层闭环：
-
-1. `specs-init` 发现项目分母，还原规格基线。
-2. `checks-init` 从验证角度独立核对分母，建立 C/J 映射和可运行验证。
-
-如果两层已经部分存在，但整体可信度仍然不确定，使用 `coverage-init` 跑通从验证环境到最终证据的全链路。已经可信的资产继续复用，只修复缺失、过期、矛盾或无法执行的范围。
-
-- **`specs-init`：** 枚举功能，扫描入口、schema、迁移、ORM、SQL 和读写点，查明执行关系和代表行为，恢复规格，并按 E/D/X/B 独立复查。
-- **`checks-init`：** 在正确规格判据建立后，从验证角度重新核对 E/D/X/B，运行和评估既有测试，补充 Checks 和执行旅程，建立 AC/E/D/X/B 到 C/J 的映射，修复 runner 和验证环境。
-- **`coverage-init`：** 在项目已有部分规格和 Checks 但整体覆盖仍不可信时，串联 `env-craft → specs-init → checks-init → 实际运行 → 收尾`，复用可信资产，修复缺失、过期、矛盾或无法执行的范围。
-
-init 类技能是用户显式触发的一次性全项目任务，不会在普通开发中偷偷启动。
+铺底由开发者显式触发，可分批。规格覆盖、测试覆盖和本轮执行结果分别判定。见[铺底规则](.agents/references/铺底.md)。
 
 ## 验证环境、runner 与缺口
 
-Checks 只在项目登记的验证环境或隔离纯代码测试中执行，不在线上运行。验证环境记录服务、数据库、账号权限、代表性数据、重置方法、队列、worker、缓存、对象存储、替身和就绪命令。
+项目标准单测用项目测试工具。系统 Checks 和旅程在登记的验证环境执行，按需要准备服务、账号、数据、观察和重置条件。共享资源由 runner 或调度配置统一管理，可按资源调度或使用环境级锁。零执行不能判通过。
 
-runner 可以是 Shell 脚本、项目命令、测试框架 target、小程序或 CI 任务，但不能把“实际执行数量为 0”包装成绿色结果。共享数据库、队列、缓存和文件状态需要串行或加锁，避免验证证据污染。
+先看 runner 退出码和 `CHECK-SUMMARY`，再按 C/J 编号从日志查 `CHECK-RESULT` 和 `CHECK-NOTE`。检查结果包括 `PASS`、`PASS-SUBSTITUTE`、`FAIL` 和 `BLOCKED`。替身只计入其实际证明范围。检查已接入，补环境或转换取证后仍缺必要条件时，记 `BLOCKED`。runner 故障和资源占用另有状态。见 [runner 协议](.agents/skills/verify-craft/references/runner协议.md)。
 
-- `docs/覆盖缺口.md`：正确行为已明确，但规格或 Checks 未覆盖。
-- `docs/验证环境/环境缺口.md`：缺少服务、数据、账号、权限、驱动、观察或重置能力。
-- `docs/待确认事项.md`：正确产品行为还需要开发者或产品裁决。
+- `docs/覆盖缺口.md` 记录正确行为已明确、仍缺规格或 Checks 的范围。
+- `docs/验证环境/环境缺口.md` 记录缺少的服务、数据、账号、权限、驱动、观察或重置能力。
+- `docs/待确认事项.md` 记录正确行为待裁决的范围。
 
 ## 安装
 
 ```bash
-./install_agents_skill.sh /path/to/your/project
+bash install_agents_skill.sh /path/to/your/project
 ```
 
-安装器会把 `AGENTS.md` 和 `.agents/` 放入目标项目。只预览、不写入：
+安装器会将 `AGENTS.md`、`CLAUDE.md`、`GEMINI.md` 和 `.agents/` 放入目标项目。以下命令只预览安装动作。
 
 ```bash
-./install_agents_skill.sh --dry-run /path/to/your/project
+bash install_agents_skill.sh --dry-run /path/to/your/project
 ```
 
 安装器会先准备并核对新版，再替换目标文件；默认备份目标项目原有流程资产。
@@ -471,9 +357,7 @@ runner 可以是 Shell 脚本、项目命令、测试框架 target、小程序�
 
 ### 让原本看不见的遗漏变得可以衡量
 
-大量缺失行为从未被记录，因此测试全绿也无法暴露它们。E、D、X、B 分别建立执行入口、数据与约束、执行关系和行为条件的项目分母，让覆盖度能够对照真实项目判断，而不是对照“开发者刚好写下来的测试”判断。
-
-有了分母，系统才能回答：项目实际有什么？哪些已经有规格、实现和验证？还有什么被遗漏？
+从规格和实际代码核对入口、数据约束、交接和代表行为，再查 C/J 是否实际驱动对应场景并判断正确结果。
 
 ### 规格要解释系统，而不只是复述工单
 
