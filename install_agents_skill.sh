@@ -244,11 +244,17 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 mkdir -- "$STAGE_DIR/preparing" "$STAGE_DIR/new" "$STAGE_DIR/old"
-cp -a -- "$SRC_DIR/AGENTS.md" "$SRC_DIR/CLAUDE.md" "$SRC_DIR/GEMINI.md" "$SRC_DIR/.agents" "$STAGE_DIR/new/"
+cp -a -- "$SRC_DIR/AGENTS.md" "$SRC_DIR/CLAUDE.md" "$SRC_DIR/GEMINI.md" "$STAGE_DIR/new/"
+
+cache_excludes=(--exclude=__pycache__ '--exclude=*.pyc' --exclude=.pytest_cache)
+tar -C "$SRC_DIR" "${cache_excludes[@]}" -cf - .agents |
+  tar -C "$STAGE_DIR/new" -xf - || die "新版 .agents 复制失败"
+
 cmp -s -- "$SRC_DIR/AGENTS.md" "$STAGE_DIR/new/AGENTS.md" || die "新版 AGENTS.md 核对失败"
 cmp -s -- "$SRC_DIR/CLAUDE.md" "$STAGE_DIR/new/CLAUDE.md" || die "新版 CLAUDE.md 核对失败"
 cmp -s -- "$SRC_DIR/GEMINI.md" "$STAGE_DIR/new/GEMINI.md" || die "新版 GEMINI.md 核对失败"
-diff -qr --no-dereference -- "$SRC_DIR/.agents" "$STAGE_DIR/new/.agents" || die "新版 .agents 核对失败"
+diff -qr --no-dereference "${cache_excludes[@]}" -- "$SRC_DIR/.agents" "$STAGE_DIR/new/.agents" ||
+  die "新版 .agents 核对失败"
 
 if [ "$DO_BACKUP" -eq 1 ] && { path_exists "$DST/AGENTS.md" || path_exists "$DST/CLAUDE.md" || path_exists "$DST/GEMINI.md" || path_exists "$DST/.agents"; }; then
   BACKUP_DIR="$(mktemp -d -- "${TMPDIR:-/tmp}/agents-skill-backup-$(basename "$DST")-XXXXXXXX")"
@@ -271,14 +277,13 @@ done
 mv -T -- "$STAGE_DIR/switching" "$STAGE_DIR/installed"
 
 # ---------- 结果 ----------
-SRC_N=$(find "$SRC_DIR/.agents" -type f | wc -l | tr -d ' ')
 DST_N=$(find "$DST/.agents" -type f | wc -l | tr -d ' ')
 echo
 echo "安装完成"
 echo "  AGENTS.md：$DST/AGENTS.md"
 echo "  CLAUDE.md：$DST/CLAUDE.md"
 echo "  GEMINI.md：$DST/GEMINI.md"
-echo "  .agents/：$DST/.agents/（源 $SRC_N 个文件，目标现有 $DST_N 个）"
+echo "  .agents/：$DST/.agents/（已安装 $DST_N 个文件）"
 if [ -n "$BACKUP_DIR" ]; then
   echo "  备份：$BACKUP_DIR"
 else

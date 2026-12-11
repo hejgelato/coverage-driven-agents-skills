@@ -76,9 +76,9 @@ flowchart LR
     GAPS -. "repair and rerun / 补齐后重跑" .-> SPEC
 ```
 
-The denominator defines what must be covered. Specifications define the correct result. Implementation and review reconcile plans with final code. C/J turn the mapped scope into runnable verification. The controlled environment produces repeatable evidence, while every missing rule, Check, or environment condition remains visible and returns to the loop.
+The denominator defines what must be covered. E/D/X/B guide independent review from specifications and actual code. C/J record the coverage and what each check proves. Specifications define the correct result. Implementation and review reconcile plans with final code. C/J turn the mapped scope into runnable verification. The controlled environment produces repeatable evidence, while every missing rule, Check, or environment condition remains visible and returns to the loop.
 
-分母决定“到底要覆盖什么”；规格说清正确结果；实现与 Review 把方案对到最终代码；C/J 把映射后的范围变成可运行验证；受控环境产生可重复证据。任何缺失的规格、Checks 或环境条件都保持可见，补齐后重新进入闭环。
+分母决定“到底要覆盖什么”。复查时从规格和实际代码按 E/D/X/B 查漏，覆盖关系和证明范围记入 C/J。规格说清正确结果；实现与 Review 把方案对到最终代码；C/J 把映射后的范围变成可运行验证；受控环境产生可重复证据。任何缺失的规格、Checks 或环境条件都保持可见，补齐后重新进入闭环。
 
 ## Two coverage goals
 
@@ -127,7 +127,7 @@ Technical plan and verification arrangement
   ↓
 Implementation + unit tests + Checks
   ↓
-Final-code denominator rescan
+Final-code coverage reconciliation
   ↓
 Implementation completeness review
   ↓
@@ -141,14 +141,14 @@ Closeout and permanent-document update
 ```
 
 1. **Clarify intent.** Identify the problem, expected behavior, affected users and systems, existing rules, unresolved decisions, and task boundary. Current code is not automatically treated as the correct requirement.
-2. **Update specifications.** Record requirements, acceptance criteria, permissions, state/data rules, boundaries, failures, contracts, and affected denominator items. Correct expectations and implementation deviations remain separate.
-3. **Plan implementation and verification.** Identify implementation locations, callers, consumers, denominator changes, risks, test seams, environment capabilities, and observation points.
+2. **Update specifications.** Record requirements, acceptance criteria, permissions, state/data rules, boundaries, failures, contracts, and the affected scope. Correct expectations and implementation deviations remain separate.
+3. **Plan implementation and verification.** Identify implementation locations, callers, consumers, coverage scope, risks, test seams, environment capabilities, and observation points.
 4. **Implement code and unit tests.** Checks complement rather than replace ordinary unit tests.
 5. **Build Checks.** Map stable C/J identifiers to specifications and E/D/X/B. One Check may cover multiple items when its driver, expected result, failure state, and observation are genuinely the same.
-6. **Rescan final code.** Reconcile expected and actual denominators, C/J mappings, and runner registration before formal review.
+6. **Rescan final code.** Compare the actual code and its dependencies against C/J coverage and runner registration before formal review.
 7. **Review separately.** Check implementation completeness, test evidence, and code quality as distinct concerns. For Bugs and high-risk behavior, prove that restoring the wrong behavior would make the regression test fail.
 8. **Execute verification.** Run affected unit tests, functional Checks, journeys, and project runners in the registered verification environment—never in production.
-9. **Close the loop.** Reconcile permanent specifications, denominator lists, Checks, environments, contracts, indexes, gaps, decisions, and execution status.
+9. **Close the loop.** Reconcile permanent specifications, Checks, environments, contracts, indexes, gaps, and decisions. Read execution results from the current runner output or logs.
 
 ## Verification results
 
@@ -184,7 +184,7 @@ When both layers already exist but their reliability is uncertain, `coverage-ini
 
 ### `specs-init`
 
-Inventories functionality, scans entrypoints, schemas and data access, reconstructs execution relationships, identifies conclusion-changing behavior, builds E/D/X/B, restores specifications, records deviations and pending decisions, and independently rescans all four denominator categories.
+Inventories functionality, scans entrypoints, schemas and data access, reconstructs execution relationships, identifies conclusion-changing behavior, restores specifications, records deviations and pending decisions, and independently reviews coverage from all four E/D/X/B perspectives.
 
 ### `checks-init`
 
@@ -303,7 +303,7 @@ Unknown product decisions, missing coverage, environment limitations, `FAIL`, an
 
 ### Quality compounds over time
 
-Specifications, denominators, Checks, runners, and environment documentation are long-lived assets. Every completed task improves the next agent’s starting point, reduces repeated investigation, and makes future changes safer instead of accumulating more undocumented behavior.
+Specifications, Checks, runners, and environment documentation are long-lived assets. Every completed task improves the next agent’s starting point, reduces repeated investigation, and makes future changes safer instead of accumulating more undocumented behavior.
 
 ### High coverage without process explosion
 
@@ -384,14 +384,14 @@ B 不展开输入和状态的笛卡尔积。只有行为会改变允许或拒绝
 ```
 
 1. **诉求：** 查明问题、正确结果、受影响用户和现行规则；不把当前代码自动当成正确需求。
-2. **规格：** 记录需求、AC、权限、数据与状态规则、边界、失败、契约和受影响分母。
-3. **方案：** 确定实现位置、调用方和下游、分母增量、关键风险、测试接缝、环境能力和观察点。
+2. **规格：** 记录需求、AC、权限、数据与状态规则、边界、失败、契约和受影响范围。
+3. **方案：** 确定实现位置、调用方和下游、覆盖范围、关键风险、测试接缝、环境能力和观察点。
 4. **实现：** 同时维护代码、单元测试和项目 Checks；Checks 不取代单元测试。
 5. **检查项：** 每条 Check 映射具体规格和分母，不为凑数量复制等价检查。
-6. **最终代码反扫：** 重新扫描实际 E/D/X/B，发现编码中新增但方案和测试没有跟上的分支。
+6. **最终代码反扫：** 从最终代码和依赖按 E/D/X/B 查漏，核对已有 C/J 与 runner 入口。
 7. **Review：** 分别复查实现完整度、测试是否真能拦住错误，以及代码质量和整体闭环。
 8. **验证：** 运行受影响单元测试、功能 Checks、执行旅程和必要的全量 runner。
-9. **收尾：** 同步规格、分母、Checks、验证环境、契约、索引、缺口和执行结果。
+9. **收尾：** 同步规格、Checks、验证环境、契约、索引和缺口。执行结果查本轮 runner 输出或日志。
 
 ## 旧项目铺底
 
@@ -417,7 +417,7 @@ E/D/X/B 不是为了把文档分成四类，而是用来判断“真实项目是
 
 如果两层已经部分存在，但整体可信度仍然不确定，使用 `coverage-init` 跑通从验证环境到最终证据的全链路。已经可信的资产继续复用，只修复缺失、过期、矛盾或无法执行的范围。
 
-- **`specs-init`：** 枚举功能，扫描入口、schema、迁移、ORM、SQL 和读写点，还原执行关系和行为分母，建立 E/D/X/B，恢复规格，并独立反扫核对。
+- **`specs-init`：** 枚举功能，扫描入口、schema、迁移、ORM、SQL 和读写点，查明执行关系和代表行为，恢复规格，并按 E/D/X/B 独立复查。
 - **`checks-init`：** 在正确规格判据建立后，从验证角度重新核对 E/D/X/B，运行和评估既有测试，补充 Checks 和执行旅程，建立 AC/E/D/X/B 到 C/J 的映射，修复 runner 和验证环境。
 - **`coverage-init`：** 在项目已有部分规格和 Checks 但整体覆盖仍不可信时，串联 `env-craft → specs-init → checks-init → 实际运行 → 收尾`，复用可信资产，修复缺失、过期、矛盾或无法执行的范围。
 
@@ -505,7 +505,7 @@ Checks 在登记的验证环境中运行，环境提供明确的服务、账号�
 
 ### 工程资产会随着每次开发持续增值
 
-规格、分母、Checks、runner 和验证环境不是一次性任务材料，而是后续 Agent 可以持续复用的长期资产。
+规格、Checks、runner 和验证环境不是一次性任务材料，而是后续 Agent 可以持续复用的长期资产。
 
 每完成一个任务，下一次工作的起点都会更清楚：重复调查更少、遗漏更容易发现、回归验证更可靠。项目不会随着 AI 修改越来越难理解，而会持续积累可信知识和自动化证据。
 
