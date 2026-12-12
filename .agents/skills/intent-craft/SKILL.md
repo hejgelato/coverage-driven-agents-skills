@@ -12,4 +12,4 @@ description: 澄清新增或变更的产品行为，编写、复查并定稿 R /
 | 澄清诉求、调查现状或判断任务归属 | [诉求与澄清](references/诉求与澄清.md) |
 | 编写 R / AC | [规格](references/规格.md#写之前) |
 | 独立复查与定稿 | [规格 Review](references/规格Review.md)、[定稿](references/复查与定稿.md#定稿) |
-| 合入实际交付的条款 | [规格回填](references/规格回填.md) |
+| 核对实际交付的条款 | [交付核对](../../references/需求变更.md#交付核对) |

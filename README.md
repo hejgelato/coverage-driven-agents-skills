@@ -97,13 +97,15 @@ Select representative conditions that change an allow/deny decision, final data 
 
 ## Development loop
 
+Update specifications, contracts, and Checks in their permanent paths on the Git development branch. Keep plans, specification approval, reviews, and handoffs in the conversation or PR.
+
 For low-risk work, state the scope and completion criteria, update the affected permanent documents and Checks, then run the affected unit tests and Checks and review the change. For medium- and high-risk feature work:
 
 1. Confirm the intended behavior and review the requirements and acceptance criteria (R/AC).
 2. Plan the work and check the environment needed for key acceptance criteria and final verification.
 3. Implement in steps, updating C/J and runner registration as needed. Before code review, run the project's standard unit tests for the changed modules and their direct dependencies and runnable Checks that lack valid evidence.
 4. Review implementation completeness, test evidence, and code quality. Reuse valid execution evidence, rerun the affected scope where needed, and review Checks and acceptance as applicable.
-5. Review and verify the final combination, including affected end-to-end journeys. Update permanent specifications and Checks at closeout and report remaining gaps.
+5. Review and verify the final combination, including affected end-to-end journeys. Verify that the specifications, code, and Checks on the development branch match the accepted scope, then merge them together. Record delivery and remaining gaps in the conversation or PR.
 
 Run the full suite when the developer or release gate requires it, a change may affect the whole project, or you cannot reliably bound its impact. See the [feature workflow](.agents/workflows/功能开发.md), [bug workflow](.agents/workflows/Bug修复.md), and [acceptance rules](.agents/skills/verify-craft/references/验收判定.md).
 
@@ -111,7 +113,7 @@ Run the full suite when the developer or release gate requires it, a change may 
 
 - **`specs-init`** groups entrypoints into features with independently observable outcomes. It restores or checks R/AC from code and runtime evidence, marks inferred current behavior, and records unresolved decisions. The lead agent allocates investigation around call chains, shared data, and workload, and selects review perspectives by batch.
 - **`checks-init`** uses reliable existing criteria where available. It builds and runs missing C/J, tests, and runner entries in the verification environment. Send only the scope with missing criteria back for specification work or a decision. Work can continue where criteria are established.
-- **`coverage-init`** combines environment checks, specification and Check baselines, full verification, and closeout. It reuses applicable evidence and records one closeout for the combined task.
+- **`coverage-init`** combines environment checks, specification and Check baselines, full verification, and closeout. It reuses applicable evidence and reports the combined results in the conversation or PR.
 
 The developer triggers initialization explicitly. Work can proceed in batches. Assess specification coverage, Check coverage, and the current execution result separately. See the [baseline workflow](.agents/references/铺底.md).
 
@@ -291,13 +293,15 @@ Checks 不能只是测试文件或文档里的一行。它们必须能在项目�
 
 ## 日常开发闭环
 
+在 Git 开发分支的正式路径直接维护规格、契约和 Checks。方案、定稿、复查意见和交接留在会话或 PR。
+
 低档改动写清范围和完成条件，维护受影响的永久文档和 Checks，运行受影响的单测和 Checks，由主 agent 自查。中高档功能开发按以下阶段推进。
 
 1. 确认预期行为，复查需求和验收标准（R/AC）。
 2. 确定实施方案，按关键 AC 和整体验收需要预检环境。
 3. 分步实现，随改动维护 C/J 和 runner 入口。代码 Review 前运行改动模块及直接依赖的项目标准单测，以及缺少有效结果的可运行 Checks。
 4. 复查实现完整度、测试取证和代码质量。复用有效运行证据，按影响补跑，并完成适用的检查项 Review 和验收。
-5. 核对最终组合，执行受影响的完整旅程，收尾时回填永久规格和 Checks，说明剩余缺口。
+5. 核对最终组合，执行受影响的完整旅程，收尾时核对开发分支上的规格、代码和 Checks 与验收范围一致，再一起合入。在会话或 PR 记录交付结果和剩余缺口。
 
 开发者或发布门禁要求、改动可能影响全局，或影响范围无法可靠界定时，运行全量检查。见[功能开发](.agents/workflows/功能开发.md)、[Bug 修复](.agents/workflows/Bug修复.md)和[验收判定](.agents/skills/verify-craft/references/验收判定.md)。
 
@@ -305,7 +309,7 @@ Checks 不能只是测试文件或文档里的一行。它们必须能在项目�
 
 - **`specs-init`** 按可独立验收的结果划分功能，从代码和运行证据恢复或核对 R/AC，标明反推的现状，登记待确认事项。主 agent 按调用链、共享数据和工作量分工，按批次选择复查视角。
 - **`checks-init`** 复用已有可靠判据，在验证环境补建并运行 C/J、实际测试和 runner 入口。缺判据时只退回对应范围补规格或待确认，其余范围继续建设。
-- **`coverage-init`** 串联环境核对、规格铺底、检查铺底、全量验证和收尾。有效证据可复用，组合任务统一结项。
+- **`coverage-init`** 串联环境核对、规格铺底、检查铺底、全量验证和收尾。复用有效证据，在会话或 PR 统一汇报。
 
 铺底由开发者显式触发，可分批。规格覆盖、测试覆盖和本轮执行结果分别判定。见[铺底规则](.agents/references/铺底.md)。
 
