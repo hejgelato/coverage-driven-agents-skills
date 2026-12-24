@@ -11,7 +11,7 @@
 | 理解或校准目标，维护 R / AC | [intent-craft](.agents/skills/intent-craft/SKILL.md) |
 | 选择做法、确定取证方式和开工条件 | [plan-craft](.agents/skills/plan-craft/SKILL.md) |
 | 搭建、修复或补齐验证条件 | [env-craft](.agents/skills/env-craft/SKILL.md) |
-| 调查故障或修复实际结果偏差 | [bugfixing-craft](.agents/skills/bugfixing-craft/SKILL.md) |
+| 调查故障、修复结果偏差，查同类与架构缺陷 | [bugfixing-craft](.agents/skills/bugfixing-craft/SKILL.md) |
 | 审查 R / AC、代码或 C / J | [review-craft](.agents/skills/review-craft/SKILL.md) |
 | 补检查、查覆盖、运行验证或判断证据 | [verify-craft](.agents/skills/verify-craft/SKILL.md) |
 | 盘点模块或全项目覆盖、给旧项目铺底 | [coverage-craft](.agents/skills/coverage-craft/SKILL.md) |

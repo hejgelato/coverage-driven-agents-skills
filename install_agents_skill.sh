@@ -289,5 +289,9 @@ if [ -n "$BACKUP_DIR" ]; then
 else
   echo "  备份：无（目标原本没有这些文件，或用了 --no-backup）"
 fi
+if [ -d "$DST/docs" ]; then
+  echo
+  echo "注意：目标已有 docs/，安装不改动它。按 .agents/文档目录.md 核对既有约定；与默认不同时继续用该项目的约定。"
+fi
 echo
 echo "下一步：先读目标项目的 AGENTS.md，按当前任务进入对应流程。"

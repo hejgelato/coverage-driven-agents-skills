@@ -99,6 +99,8 @@ Select representative conditions that change an allow/deny decision, final data 
 
 The current conversation is the main workflow. [AGENTS.md](AGENTS.md) indexes the skills to call by question type; there is no fixed step sequence, and the same skill can be reused as information changes.
 
+The workflow targets small and medium projects whose verification environment can be built from scratch; for complex existing projects, start with `coverage-craft`, which costs more.
+
 Collect constraints before choosing a plan: read what the project already records in documents, code, and contracts, then ask a person about the business and technical architecture elements those sources do not answer. Questions come with a default assumption and its consequence; unanswered questions continue with an explicit assumption marked pending. Answers land in R/AC, invariants, or ADRs, so they are not asked again. Small changes ask only the affected one or two questions.
 
 The workflow does not assume that a person reads the documents. A decision needed from a person is put in the conversation with the scenario, default assumption, and consequence; the person's answer is written back by the model; delivery conclusions appear in the conversation message instead of pointing to documents.
@@ -106,6 +108,8 @@ The workflow does not assume that a person reads the documents. A decision neede
 Keep formal specifications, contracts, ADRs, and Checks in their permanent paths on the Git development branch; plans, reviews, and handoffs stay in the conversation or PR. Rules derived from confirmed rules state their basis; derivations without a direct basis are marked pending and confirmed by a person before delivery.
 
 Checks run in the registered verification environment and the full entrypoint covers every registered item. Delivery states which scope passed, failed, or was blocked, and lists new derivations, rejected candidates, and remaining risks for human confirmation.
+
+Bug fixing classifies the defect, scans for the same class along that category, and raises architectural causes with options and cost for a human decision instead of special-casing around them.
 
 ## Existing-project baseline
 
@@ -115,7 +119,11 @@ Checks run in the registered verification environment and the full entrypoint co
 
 Run standard unit tests with the project's test tools. Run system Checks and journeys in the registered verification environment with the necessary services, accounts, data, observation points, and reset procedures.
 
-Write C/J as [Checks](.agents/Checks.md) describes: each states the acceptance criterion, invariant, or risk it protects, the observed result, and the boundary of what it proves. Map IDs to actual targets through existing test entrypoints or a thin runner. Output shows the planned IDs, each actual result, and the missing range; assertion failures, environment blockers, and execution errors are distinguished. Zero execution, missing results, failures, or blockers mean the round cannot report pass. Checks run sequentially by default.
+Write C/J as [Checks](.agents/Checks.md) describes: each states the acceptance criterion, invariant, or risk it protects, the observed result, and the boundary of what it proves. C/J use six-digit IDs unique across the project (C000001, J000001).
+
+Check intensity is tiered by blast radius rather than line count; when unsure, take the higher tier and explain why at delivery. Light (single file, no contract change, reversible) needs one C that fails for this change, with no new J and no index or gap edits. Medium (shared module, cross-entrypoint, state change) needs the affected C plus one J and the affected scope run. Heavy (contract, permission, existing data, migration, concurrency, irreversible) needs the full C/J, trusted counterexamples, and an independent review as review-craft describes.
+
+Map IDs to actual targets through existing test entrypoints or a thin runner. Output shows the planned IDs, each actual result, and the missing range; assertion failures, environment blockers, and execution errors are distinguished. Delivery must include that summary block: planned IDs, per-check results, and the summary line. A delivery without the block is not a delivery. Zero execution, missing results, failures, or blockers mean the round cannot report pass. Checks run sequentially by default.
 
 ## Gaps remain visible
 
@@ -279,6 +287,8 @@ Checks 不能只是测试文件或文档里的一行。它们必须能在项目�
 
 当前对话是主流程。[AGENTS.md](AGENTS.md) 按问题索引要调用的 Skill，没有固定步骤顺序，同一个 Skill 可随新信息再次使用。
 
+适用范围是小型到中型、验证环境可从零搭建的项目；复杂存量项目先用 `coverage-craft` 铺底，代价更高。
+
 确定做法前先收集约束：能从文档、代码、契约查到的先查，查不到的业务与技术架构要素再按 [plan-craft](.agents/skills/plan-craft/SKILL.md) 问人。每题带默认假设与后果；答不上来时用显式假设继续并标为待确认。答案落盘到 R/AC、不变量或 ADR，不再重复问。小改动只问相关的 1–2 条。
 
 不假定人读文档。需要人决定的，把场景、默认假设和后果直接写在对话里；人的回答由模型落盘；交付结论以对话消息呈现，不用“详见文档”代替。
@@ -286,6 +296,8 @@ Checks 不能只是测试文件或文档里的一行。它们必须能在项目�
 正式规格、契约、ADR 和 Checks 在 Git 开发分支的正式路径原地维护；方案、复查和交接留在会话或 PR。从已确认规则推出的新规则标明依据，没有直接依据的推导标为待确认，交付前由人确认。
 
 检查在登记的验证环境运行，全量入口覆盖所有登记项。交付说明哪些范围通过、失败或受阻，并列出本轮新增推导、被放弃的候选、剩余风险与代价，由人确认。
+
+修 Bug 时按类别归类缺陷、沿该类别查同类，并把架构层面的根因连同选项和代价交人决定，不用特判绕过去。
 
 ## 旧项目铺底
 
@@ -295,7 +307,11 @@ Checks 不能只是测试文件或文档里的一行。它们必须能在项目�
 
 项目标准单测用项目测试工具。系统 Checks 和旅程在登记的验证环境执行，按需要准备服务、账号、数据、观察和重置条件。
 
-C/J 按 [Checks](.agents/Checks.md) 编写：写清对应的 AC、不变量或风险、观察结果及证明边界。由现有测试入口或薄 runner 把编号对应到实际目标。输出能查到计划编号、逐项结果和缺跑范围；区分业务断言失败、环境受阻和执行故障。零执行、缺结果或存在失败、受阻时，整轮不能报通过。Checks 默认顺序执行。
+C/J 按 [Checks](.agents/Checks.md) 编写：写清对应的 AC、不变量或风险、观察结果及证明边界。C/J 用六位编号（C000001、J000001），全项目唯一。
+
+检查强度按爆炸半径分档，不看行数；拿不准就升档，并在交付时说明理由。轻档（单文件、不改契约、可逆）需 1 条能因这次改动失败的 C，不新增 J，不动规格索引，也不为此新增登记；中档（碰共享模块、跨入口、有状态变化）需受影响范围的 C 加 1 条 J，并跑受影响范围；重档（契约、权限、存量数据、迁移、并发、不可逆）需全套 C/J、可信反例，并按 review-craft 独立复查。
+
+由现有测试入口或薄 runner 把编号对应到实际目标。输出能查到计划编号、逐项结果和缺跑范围；区分业务断言失败、环境受阻和执行故障。交付必须给出汇总块：计划编号、逐项结果、汇总行；没贴块的交付不算交付。零执行、缺结果或存在失败、受阻时，整轮不能报通过。Checks 默认顺序执行。
 
 - `docs/覆盖缺口.md` 记录正确行为已明确、仍缺规格或 Checks 的范围。
 - `docs/验证环境/环境缺口.md` 记录缺少的服务、数据、账号、权限、驱动、观察或重置能力。
