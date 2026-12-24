@@ -103,6 +103,8 @@ The workflow targets small and medium projects whose verification environment ca
 
 Collect constraints before choosing a plan: read what the project already records in documents, code, and contracts, then ask a person about the business and technical architecture elements those sources do not answer. Questions come with a default assumption and its consequence; unanswered questions continue with an explicit assumption marked pending. Answers land in R/AC, invariants, or ADRs, so they are not asked again. Small changes ask only the affected one or two questions.
 
+When a plan is shown to a person, write three parts separately: the confirmed basis (from requirements, specifications, contracts, and code), pending assumptions, and the approach with its cost. Put the assumptions first and list only those whose failure would change the plan; mark pending assumptions and continue the rest of the work.
+
 The workflow does not assume that a person reads the documents. A decision needed from a person is put in the conversation with the scenario, default assumption, and consequence; the person's answer is written back by the model; delivery conclusions appear in the conversation message instead of pointing to documents.
 
 Keep formal specifications, contracts, ADRs, and Checks in their permanent paths on the Git development branch; plans, reviews, and handoffs stay in the conversation or PR. Rules derived from confirmed rules state their basis; derivations without a direct basis are marked pending and confirmed by a person before delivery.
@@ -290,6 +292,8 @@ Checks 不能只是测试文件或文档里的一行。它们必须能在项目�
 适用范围是小型到中型、验证环境可从零搭建的项目；复杂存量项目先用 `coverage-craft` 铺底，代价更高。
 
 确定做法前先收集约束：能从文档、代码、契约查到的先查，查不到的业务与技术架构要素再按 [plan-craft](.agents/skills/plan-craft/SKILL.md) 问人。每题带默认假设与后果；答不上来时用显式假设继续并标为待确认。答案落盘到 R/AC、不变量或 ADR，不再重复问。小改动只问相关的 1–2 条。
+
+给人看方案时把三类信息分开写：已确认的依据（来自需求、规格、契约、代码）、待确认假设、做法与代价。假设排在前面，只列不成立就会改变方案的那几条；待确认的假设标出来，继续其余工作，交付前汇总确认。
 
 不假定人读文档。需要人决定的，把场景、默认假设和后果直接写在对话里；人的回答由模型落盘；交付结论以对话消息呈现，不用“详见文档”代替。
 
