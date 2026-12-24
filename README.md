@@ -101,6 +101,8 @@ The current conversation is the main workflow. [AGENTS.md](AGENTS.md) indexes th
 
 Collect constraints before choosing a plan: read what the project already records in documents, code, and contracts, then ask a person about the business and technical architecture elements those sources do not answer. Questions come with a default assumption and its consequence; unanswered questions continue with an explicit assumption marked pending. Answers land in R/AC, invariants, or ADRs, so they are not asked again. Small changes ask only the affected one or two questions.
 
+The workflow does not assume that a person reads the documents. A decision needed from a person is put in the conversation with the scenario, default assumption, and consequence; the person's answer is written back by the model; delivery conclusions appear in the conversation message instead of pointing to documents.
+
 Keep formal specifications, contracts, ADRs, and Checks in their permanent paths on the Git development branch; plans, reviews, and handoffs stay in the conversation or PR. Rules derived from confirmed rules state their basis; derivations without a direct basis are marked pending and confirmed by a person before delivery.
 
 Checks run in the registered verification environment and the full entrypoint covers every registered item. Delivery states which scope passed, failed, or was blocked, and lists new derivations, rejected candidates, and remaining risks for human confirmation.
@@ -278,6 +280,8 @@ Checks 不能只是测试文件或文档里的一行。它们必须能在项目�
 当前对话是主流程。[AGENTS.md](AGENTS.md) 按问题索引要调用的 Skill，没有固定步骤顺序，同一个 Skill 可随新信息再次使用。
 
 确定做法前先收集约束：能从文档、代码、契约查到的先查，查不到的业务与技术架构要素再按 [plan-craft](.agents/skills/plan-craft/SKILL.md) 问人。每题带默认假设与后果；答不上来时用显式假设继续并标为待确认。答案落盘到 R/AC、不变量或 ADR，不再重复问。小改动只问相关的 1–2 条。
+
+不假定人读文档。需要人决定的，把场景、默认假设和后果直接写在对话里；人的回答由模型落盘；交付结论以对话消息呈现，不用“详见文档”代替。
 
 正式规格、契约、ADR 和 Checks 在 Git 开发分支的正式路径原地维护；方案、复查和交接留在会话或 PR。从已确认规则推出的新规则标明依据，没有直接依据的推导标为待确认，交付前由人确认。
 
