@@ -97,31 +97,23 @@ Select representative conditions that change an allow/deny decision, final data 
 
 ## Development loop
 
-Update specifications, contracts, and Checks in their permanent paths on the Git development branch. Keep plans, specification approval, reviews, and handoffs in the conversation or PR.
+The current conversation is the main workflow. [AGENTS.md](AGENTS.md) indexes the skills to call by question type; there is no fixed step sequence, and the same skill can be reused as information changes.
 
-For low-risk work, state the scope and completion criteria, update the affected permanent documents and Checks, then run the affected unit tests and Checks and review the change. For medium- and high-risk feature work:
+Collect constraints before choosing a plan: read what the project already records in documents, code, and contracts, then ask a person about the business and technical architecture elements those sources do not answer. Questions come with a default assumption and its consequence; unanswered questions continue with an explicit assumption marked pending. Answers land in R/AC, invariants, or ADRs, so they are not asked again. Small changes ask only the affected one or two questions.
 
-1. Confirm the intended behavior and review the requirements and acceptance criteria (R/AC).
-2. Plan the work and check the environment needed for key acceptance criteria and final verification.
-3. Implement in steps, updating C/J and runner registration as needed. Before code review, run the project's standard unit tests for the changed modules and their direct dependencies and runnable Checks that lack valid evidence.
-4. Review implementation completeness, test evidence, and code quality. Reuse valid execution evidence, rerun the affected scope where needed, and review Checks and acceptance as applicable.
-5. Review and verify the final combination, including affected end-to-end journeys. Verify that the specifications, code, and Checks on the development branch match the accepted scope, then merge them together. Record delivery and remaining gaps in the conversation or PR.
+Keep formal specifications, contracts, ADRs, and Checks in their permanent paths on the Git development branch; plans, reviews, and handoffs stay in the conversation or PR. Rules derived from confirmed rules state their basis; derivations without a direct basis are marked pending and confirmed by a person before delivery.
 
-Run the full suite when the developer or release gate requires it, a change may affect the whole project, or you cannot reliably bound its impact. See the [feature workflow](.agents/workflows/功能开发.md), [bug workflow](.agents/workflows/Bug修复.md), and [acceptance rules](.agents/skills/verify-craft/references/验收判定.md).
+Checks run in the registered verification environment and the full entrypoint covers every registered item. Delivery states which scope passed, failed, or was blocked, and lists new derivations, rejected candidates, and remaining risks for human confirmation.
 
 ## Existing-project baseline
 
-- **`specs-init`** groups entrypoints into features with independently observable outcomes. It restores or checks R/AC from code and runtime evidence, marks inferred current behavior, and records unresolved decisions. The lead agent allocates investigation around call chains, shared data, and workload, and selects review perspectives by batch.
-- **`checks-init`** uses reliable existing criteria where available. It builds and runs missing C/J, tests, and runner entries in the verification environment. Send only the scope with missing criteria back for specification work or a decision. Work can continue where criteria are established.
-- **`coverage-init`** combines environment checks, specification and Check baselines, full verification, and closeout. It reuses applicable evidence and reports the combined results in the conversation or PR.
-
-The developer triggers initialization explicitly. Work can proceed in batches. Assess specification coverage, Check coverage, and the current execution result separately. See the [baseline workflow](.agents/references/铺底.md).
+`coverage-craft` covers old projects: start from goals, confirmed rules, contracts, invariants, and historical defects, then use [Checks](.agents/Checks.md) to look for gaps from entrypoints, data, handoffs, and representative behavior. Trace required behavior to R/AC, C/J, the actual assertions, and the full entrypoint, and record missing specifications, assertions, runner wiring, and verification conditions at the document locations. The developer triggers it explicitly; a stock-take may report findings only, while baseline work fills the gaps in batches and runs the project's standard unit tests and full Checks.
 
 ## Verification environment and runners
 
-Run standard unit tests with the project's test tools. Run system Checks and journeys in the registered verification environment, with the necessary services, account permissions, data, observation points, and reset procedures. The runner or scheduler manages shared resources through resource-level scheduling or an environment-wide lock. A zero-test run cannot pass.
+Run standard unit tests with the project's test tools. Run system Checks and journeys in the registered verification environment with the necessary services, accounts, data, observation points, and reset procedures.
 
-Start with the runner exit code and `CHECK-SUMMARY`. Use its log to find `CHECK-RESULT` by C/J ID and `CHECK-NOTE` for diagnostics. `PASS`, `PASS-SUBSTITUTE`, `FAIL`, and `BLOCKED` are Check results. A substitute proves only its declared scope. Use `BLOCKED` when an integrated Check still lacks required execution conditions after recovery or equivalent evidence has been tried. Runner errors and lock contention are reported separately. See the [runner protocol](.agents/skills/verify-craft/references/runner协议.md).
+Write C/J as [Checks](.agents/Checks.md) describes: each states the acceptance criterion, invariant, or risk it protects, the observed result, and the boundary of what it proves. Map IDs to actual targets through existing test entrypoints or a thin runner. Output shows the planned IDs, each actual result, and the missing range; assertion failures, environment blockers, and execution errors are distinguished. Zero execution, missing results, failures, or blockers mean the round cannot report pass. Checks run sequentially by default.
 
 ## Gaps remain visible
 
@@ -166,23 +158,13 @@ Bug fixing:
 Fix bug X.
 ```
 
-Reconstruct an old-project specification baseline:
+Taking over an old project and building a coverage baseline:
 
 ```text
-Run specs-init for this project.
+Audit coverage for this project and fill the gaps in batches.
 ```
 
-Build or repair the Check baseline:
-
-```text
-Run checks-init for this project.
-```
-
-Audit everything from environment to execution:
-
-```text
-Run coverage-init for this project.
-```
+Call other skills by question type as listed in [AGENTS.md](AGENTS.md).
 
 ## Design principles
 
@@ -212,7 +194,7 @@ Checks run in a registered verification environment with known services, account
 
 ### Recover confidence in existing projects
 
-Legacy projects rarely begin with complete specifications and a trusted test baseline. `specs-init`, `checks-init`, and `coverage-init` reconstruct the system from code, schemas, runtime entrypoints, data access, and existing tests—while preserving valid assets instead of rebuilding everything.
+Legacy projects rarely begin with complete specifications and a trusted test baseline. `coverage-craft` reconstructs the system from code, schemas, runtime entrypoints, data access, and existing tests—while preserving valid assets instead of rebuilding everything.
 
 ### Gaps remain visible without stopping all progress
 
@@ -293,31 +275,23 @@ Checks 不能只是测试文件或文档里的一行。它们必须能在项目�
 
 ## 日常开发闭环
 
-在 Git 开发分支的正式路径直接维护规格、契约和 Checks。方案、定稿、复查意见和交接留在会话或 PR。
+当前对话是主流程。[AGENTS.md](AGENTS.md) 按问题索引要调用的 Skill，没有固定步骤顺序，同一个 Skill 可随新信息再次使用。
 
-低档改动写清范围和完成条件，维护受影响的永久文档和 Checks，运行受影响的单测和 Checks，由主 agent 自查。中高档功能开发按以下阶段推进。
+确定做法前先收集约束：能从文档、代码、契约查到的先查，查不到的业务与技术架构要素再按 [plan-craft](.agents/skills/plan-craft/SKILL.md) 问人。每题带默认假设与后果；答不上来时用显式假设继续并标为待确认。答案落盘到 R/AC、不变量或 ADR，不再重复问。小改动只问相关的 1–2 条。
 
-1. 确认预期行为，复查需求和验收标准（R/AC）。
-2. 确定实施方案，按关键 AC 和整体验收需要预检环境。
-3. 分步实现，随改动维护 C/J 和 runner 入口。代码 Review 前运行改动模块及直接依赖的项目标准单测，以及缺少有效结果的可运行 Checks。
-4. 复查实现完整度、测试取证和代码质量。复用有效运行证据，按影响补跑，并完成适用的检查项 Review 和验收。
-5. 核对最终组合，执行受影响的完整旅程，收尾时核对开发分支上的规格、代码和 Checks 与验收范围一致，再一起合入。在会话或 PR 记录交付结果和剩余缺口。
+正式规格、契约、ADR 和 Checks 在 Git 开发分支的正式路径原地维护；方案、复查和交接留在会话或 PR。从已确认规则推出的新规则标明依据，没有直接依据的推导标为待确认，交付前由人确认。
 
-开发者或发布门禁要求、改动可能影响全局，或影响范围无法可靠界定时，运行全量检查。见[功能开发](.agents/workflows/功能开发.md)、[Bug 修复](.agents/workflows/Bug修复.md)和[验收判定](.agents/skills/verify-craft/references/验收判定.md)。
+检查在登记的验证环境运行，全量入口覆盖所有登记项。交付说明哪些范围通过、失败或受阻，并列出本轮新增推导、被放弃的候选、剩余风险与代价，由人确认。
 
 ## 旧项目铺底
 
-- **`specs-init`** 按可独立验收的结果划分功能，从代码和运行证据恢复或核对 R/AC，标明反推的现状，登记待确认事项。主 agent 按调用链、共享数据和工作量分工，按批次选择复查视角。
-- **`checks-init`** 复用已有可靠判据，在验证环境补建并运行 C/J、实际测试和 runner 入口。缺判据时只退回对应范围补规格或待确认，其余范围继续建设。
-- **`coverage-init`** 串联环境核对、规格铺底、检查铺底、全量验证和收尾。复用有效证据，在会话或 PR 统一汇报。
-
-铺底由开发者显式触发，可分批。规格覆盖、测试覆盖和本轮执行结果分别判定。见[铺底规则](.agents/references/铺底.md)。
+`coverage-craft` 负责旧项目：从目标、已确认规则、契约、不变量和历史缺陷出发，按 [Checks](.agents/Checks.md) 从入口、数据、交接和代表行为查漏。把应有行为追到 R/AC、C/J、实际断言和全量入口，按 [项目文档目录](.agents/文档目录.md) 登记缺规格、缺断言、漏接 runner 和缺验证条件。由开发者显式触发：盘点可以只报告发现，铺底时按缺口分批补齐并运行项目标准单测和全量 Checks。
 
 ## 验证环境、runner 与缺口
 
-项目标准单测用项目测试工具。系统 Checks 和旅程在登记的验证环境执行，按需要准备服务、账号、数据、观察和重置条件。共享资源由 runner 或调度配置统一管理，可按资源调度或使用环境级锁。零执行不能判通过。
+项目标准单测用项目测试工具。系统 Checks 和旅程在登记的验证环境执行，按需要准备服务、账号、数据、观察和重置条件。
 
-先看 runner 退出码和 `CHECK-SUMMARY`，再按 C/J 编号从日志查 `CHECK-RESULT` 和 `CHECK-NOTE`。检查结果包括 `PASS`、`PASS-SUBSTITUTE`、`FAIL` 和 `BLOCKED`。替身只计入其实际证明范围。检查已接入，补环境或转换取证后仍缺必要条件时，记 `BLOCKED`。runner 故障和资源占用另有状态。见 [runner 协议](.agents/skills/verify-craft/references/runner协议.md)。
+C/J 按 [Checks](.agents/Checks.md) 编写：写清对应的 AC、不变量或风险、观察结果及证明边界。由现有测试入口或薄 runner 把编号对应到实际目标。输出能查到计划编号、逐项结果和缺跑范围；区分业务断言失败、环境受阻和执行故障。零执行、缺结果或存在失败、受阻时，整轮不能报通过。Checks 默认顺序执行。
 
 - `docs/覆盖缺口.md` 记录正确行为已明确、仍缺规格或 Checks 的范围。
 - `docs/验证环境/环境缺口.md` 记录缺少的服务、数据、账号、权限、驱动、观察或重置能力。
@@ -340,12 +314,12 @@ bash install_agents_skill.sh --dry-run /path/to/your/project
 ## 如何使用
 
 ```text
-实现功能 X。                         # 日常功能开发
-修复 Bug X。                            # Bug 修复
-对这个项目执行 specs-init。          # 旧项目规格铺底
-对这个项目执行 checks-init。         # Checks 基线
-对这个项目执行 coverage-init。       # 从环境到执行的完整审计
+实现功能 X。                      # 日常功能开发
+修复 Bug X。                      # Bug 修复
+对这个项目做覆盖盘点并分批铺底。   # 旧项目铺底
 ```
+
+其他场景按 [AGENTS.md](AGENTS.md) 的问题索引调用对应 Skill。
 
 ## 设计原则
 
@@ -383,7 +357,7 @@ Checks 在登记的验证环境中运行，环境提供明确的服务、账号�
 
 ### 让缺乏文档的旧项目重新获得可信基线
 
-真实旧项目通常没有完整规格，也无法确认现有测试到底覆盖了什么。`specs-init`、`checks-init` 和 `coverage-init` 会从代码、schema、运行入口、数据读写和已有测试中重新还原项目，同时复用仍然正确的资产，而不是简单推倒重建。
+真实旧项目通常没有完整规格，也无法确认现有测试到底覆盖了什么。`coverage-craft` 会从代码、schema、运行入口、数据读写和已有测试中重新还原项目，同时复用仍然正确的资产，而不是简单推倒重建。
 
 ### 缺口保持可见，但不会拖死整个项目
 
