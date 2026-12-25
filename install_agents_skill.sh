@@ -8,7 +8,8 @@
 # 用法：
 #   ./install_agents_skill.sh --codex           # ${CODEX_HOME:-$HOME/.codex}/skills
 #   ./install_agents_skill.sh --claude          # $HOME/.claude/skills
-#   ./install_agents_skill.sh --codex --claude  # 两个都装
+#   ./install_agents_skill.sh --codeline        # $HOME/.codeline-cli/skills
+#   ./install_agents_skill.sh --codex --claude --codeline  # 全部装
 #   ./install_agents_skill.sh --skills-dir <目录>
 #   ./install_agents_skill.sh --dry-run --codex
 #   ./install_agents_skill.sh -h
@@ -28,7 +29,8 @@ usage() {
 用法:
   install_agents_skill.sh --codex
   install_agents_skill.sh --claude
-  install_agents_skill.sh --codex --claude
+  install_agents_skill.sh --codeline
+  install_agents_skill.sh --codex --claude --codeline
   install_agents_skill.sh --skills-dir <技能目录>
 
 把 8 个技能目录和共享目录 codeline-shared/ 装到智能体的技能目录，不写 AGENTS.md、CLAUDE.md、GEMINI.md 和 .agents/。
@@ -37,7 +39,8 @@ usage() {
 选项:
   --codex             装到 ${CODEX_HOME:-$HOME/.codex}/skills
   --claude            装到 $HOME/.claude/skills
-  --skills-dir <目录> 装到指定目录，可与 --codex / --claude 一起用
+  --codeline          装到 $HOME/.codeline-cli/skills
+  --skills-dir <目录> 装到指定目录，可与上面几个目标一起用
   --dry-run           只打印将要执行的动作，不写任何文件
   --no-backup         不备份目标原有同名技能（不建议）
   -h, --help          显示本帮助
@@ -45,7 +48,8 @@ usage() {
 示例:
   ./install_agents_skill.sh --codex
   ./install_agents_skill.sh --claude
-  ./install_agents_skill.sh --codex --claude
+  ./install_agents_skill.sh --codeline
+  ./install_agents_skill.sh --codex --claude --codeline
   ./install_agents_skill.sh --skills-dir ~/.myagent/skills
 EOF
 }
@@ -219,6 +223,7 @@ while [ $# -gt 0 ]; do
     --no-backup) DO_BACKUP=0 ;;
     --codex) add_skills_dir "${CODEX_HOME:-$HOME/.codex}/skills" ;;
     --claude) add_skills_dir "$HOME/.claude/skills" ;;
+    --codeline) add_skills_dir "$HOME/.codeline-cli/skills" ;;
     --skills-dir)
       shift
       if [ $# -eq 0 ]; then die "选项 --skills-dir 后面要写技能目录路径"; fi
@@ -226,14 +231,14 @@ while [ $# -gt 0 ]; do
       ;;
     --) shift; break ;;
     -*) die "不认识的选项：$1" ;;
-    *) die "不认识的参数：$1（用 --codex、--claude 或 --skills-dir <目录>）" ;;
+    *) die "不认识的参数：$1（用 --codex、--claude、--codeline 或 --skills-dir <目录>）" ;;
   esac
   shift
 done
-if [ $# -gt 0 ]; then die "不认识的参数：$1（用 --codex、--claude 或 --skills-dir <目录>）"; fi
+if [ $# -gt 0 ]; then die "不认识的参数：$1（用 --codex、--claude、--codeline 或 --skills-dir <目录>）"; fi
 if [ "${#SKILLS_DIRS[@]}" -eq 0 ]; then
   usage >&2
-  die "至少给一个目标：--codex、--claude 或 --skills-dir <目录>"
+  die "至少给一个目标：--codex、--claude、--codeline 或 --skills-dir <目录>"
 fi
 
 for dir in "${SKILLS_DIRS[@]}"; do
