@@ -142,7 +142,7 @@ install_skills() {
     "$stage/new/$SHARED_NAME/协作原则.md"
 
   # 每个技能指向协作原则，任一技能被加载都能找到通用原则与共享文档
-  local pointer="通用协作原则与文档落点见 [协作原则](../$SHARED_NAME/协作原则.md)。"
+  local pointer="通用协作原则与文档落点见 [协作原则](../$SHARED_NAME/协作原则.md)；项目根有 \`docs/原则.md\` 时先读它（人维护，模型只读不改），没有就跳过。"
   local f
   for f in "$stage/new"/*/SKILL.md; do
     awk -v p="$pointer" '{print} /^---$/ && ++n == 2 {print ""; print p}' "$f" > "$f.tmp" && mv -- "$f.tmp" "$f"
