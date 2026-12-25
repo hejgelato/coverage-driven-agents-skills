@@ -139,8 +139,7 @@ Map IDs to actual targets through existing test entrypoints or a thin runner. Ou
 ```bash
 bash install_agents_skill.sh --codex     # ${CODEX_HOME:-~/.codex}/skills
 bash install_agents_skill.sh --claude    # ~/.claude/skills
-bash install_agents_skill.sh --codeline  # ~/.codeline-cli/skills
-bash install_agents_skill.sh --codex --claude --codeline
+bash install_agents_skill.sh --codex --claude
 bash install_agents_skill.sh --skills-dir ~/.myagent/skills
 ```
 
@@ -323,8 +322,7 @@ C/J 按 [Checks](.agents/Checks.md) 编写：写清对应的 AC、不变量或�
 ```bash
 bash install_agents_skill.sh --codex     # ${CODEX_HOME:-~/.codex}/skills
 bash install_agents_skill.sh --claude    # ~/.claude/skills
-bash install_agents_skill.sh --codeline  # ~/.codeline-cli/skills
-bash install_agents_skill.sh --codex --claude --codeline
+bash install_agents_skill.sh --codex --claude
 bash install_agents_skill.sh --skills-dir ~/.myagent/skills
 ```
 
