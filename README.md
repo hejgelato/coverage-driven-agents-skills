@@ -156,6 +156,16 @@ bash install_agents_skill.sh --dry-run /path/to/your/project
 
 The installer prepares and verifies the new copy before replacing target files, and backs up previous workflow assets by default.
 
+To install as plain skills into an agent's skills directory, without AGENTS.md or project files:
+
+```bash
+bash install_agents_skill.sh --codex     # ${CODEX_HOME:-~/.codex}/skills
+bash install_agents_skill.sh --claude    # ~/.claude/skills
+bash install_agents_skill.sh --skills-dir ~/.myagent/skills
+```
+
+The skills install places the eight skill directories plus `codeline-shared/` (with `协作原则.md` built from AGENTS.md, `Checks.md`, `文档目录.md`, and `方案与验证环境.md`) into the skills directory; links are rewritten for that layout, and each skill's SKILL.md points to `协作原则.md`.
+
 ## Usage
 
 Normal feature development:
@@ -334,6 +344,16 @@ bash install_agents_skill.sh --dry-run /path/to/your/project
 ```
 
 安装器会先准备并核对新版，再替换目标文件；默认备份目标项目原有流程资产。
+
+也可以只装技能、不写 `AGENTS.md` 等项目文件，直接进智能体的技能目录：
+
+```bash
+bash install_agents_skill.sh --codex     # ${CODEX_HOME:-~/.codex}/skills
+bash install_agents_skill.sh --claude    # ~/.claude/skills
+bash install_agents_skill.sh --skills-dir ~/.myagent/skills
+```
+
+技能模式装 8 个技能目录加 `codeline-shared/`（含由 `AGENTS.md` 生成的 `协作原则.md`、`Checks.md`、`文档目录.md`、`方案与验证环境.md`），链接按该布局改写，每个技能的 `SKILL.md` 都指向 `协作原则.md`。
 
 ## 如何使用
 

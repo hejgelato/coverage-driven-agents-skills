@@ -9,6 +9,7 @@
 #   ./install_agents_skill.sh <目标项目路径>
 #   ./install_agents_skill.sh --dry-run <目标项目路径>   # 只显示会做什么
 #   ./install_agents_skill.sh --no-backup <目标项目路径> # 不备份（不建议）
+#   ./install_agents_skill.sh --skills-dir <技能目录>     # 按纯 skill 安装到智能体技能目录
 #   ./install_agents_skill.sh -h
 #
 # 退出码：0 成功；1 参数或环境不对；2 目标不合法（不存在、就是源目录等）
@@ -20,6 +21,8 @@ DRY_RUN=0
 DO_BACKUP=1
 TARGET=""
 PROJECT=""
+SKILLS_DIR=""
+SHARED_NAME="codeline-shared"
 
 usage() {
   cat <<'EOF'
@@ -27,18 +30,27 @@ usage() {
   install_agents_skill.sh [选项] <目标项目路径>
   install_agents_skill.sh [选项] project <项目名>
   install_agents_skill.sh --list-projects
+  install_agents_skill.sh --skills-dir <技能目录> [--dry-run]
+  install_agents_skill.sh --codex
+  install_agents_skill.sh --claude
 
 把 AGENTS.md、CLAUDE.md、GEMINI.md 与 .agents/ 拷贝到目标项目。先准备并核对新版，再替换旧文件，切换失败时恢复原文件。
 上次安装中断时，重跑会先处理上次的暂存状态。
 覆盖前默认备份目标原有的 AGENTS.md、CLAUDE.md、GEMINI.md 与 .agents/。
 
+技能目录模式把 8 个技能目录和共享目录 codeline-shared/ 装到智能体的 skills 目录，不写 AGENTS.md、CLAUDE.md、GEMINI.md 和 .agents/。
+
 参数:
   目标项目路径        绝对或相对路径（相对路径按当前目录解析）
   project <项目名>    用预置清单里的项目，不用手敲长路径；--list-projects 查看
+  技能目录路径        用 --skills-dir 给出，例：--skills-dir ~/.codex/skills
 
 选项:
   -p, --project <名>  同 project <项目名>
   -l, --list-projects 列出预置项目及路径
+  --skills-dir <目录> 按纯 skill 装到该目录：8 个技能 + codeline-shared/ 共享文档
+  --codex             同 --skills-dir "${CODEX_HOME:-$HOME/.codex}/skills"
+  --claude            同 --skills-dir "$HOME/.claude/skills"
   --dry-run           只打印将要执行的动作，不写任何文件
   --no-backup         不备份目标原有文件（不建议）
   -h, --help          显示本帮助
@@ -47,6 +59,9 @@ usage() {
   ./install_agents_skill.sh ~/work/order-service
   ./install_agents_skill.sh project codeline2
   ./install_agents_skill.sh -p codeline2
+  ./install_agents_skill.sh --codex
+  ./install_agents_skill.sh --claude
+  ./install_agents_skill.sh --skills-dir ~/.codex/skills
 
 装完先读目标项目的 AGENTS.md，按当前任务进入对应流程。
 EOF
@@ -73,12 +88,170 @@ preset_names() {
 
 die() { echo "错误：$1" >&2; exit "${2:-1}"; }
 
+skills_path_exists() { [ -e "$1" ] || [ -L "$1" ]; }
+
+SKILLS_STAGE=""
+SKILLS_TARGET=""
+SKILLS_ENTRIES=()
+
+finish_skills() {
+  local status=$?
+  local e
+  trap - EXIT
+  if [ -n "$SKILLS_STAGE" ] && [ -d "$SKILLS_STAGE" ]; then
+    for e in "${SKILLS_ENTRIES[@]}"; do
+      if skills_path_exists "$SKILLS_STAGE/old/$e" && ! skills_path_exists "$SKILLS_TARGET/$e"; then
+        mv -T -- "$SKILLS_STAGE/old/$e" "$SKILLS_TARGET/$e" 2>/dev/null || true
+      fi
+    done
+    rm -rf -- "$SKILLS_STAGE" 2>/dev/null || true
+  fi
+  exit "$status"
+}
+
+# 按纯 skill 安装：8 个技能目录 + 共享文档目录，不写 AGENTS.md 等入口文件。
+install_skills() {
+  local skills_dir="$1"
+  [ -f "$SRC_DIR/AGENTS.md" ] || die "源目录里没有 AGENTS.md：$SRC_DIR"
+  [ -d "$SRC_DIR/.agents/skills" ] || die "源目录里没有 .agents/skills/：$SRC_DIR"
+  local doc
+  for doc in Checks.md 文档目录.md 方案与验证环境.md; do
+    [ -f "$SRC_DIR/.agents/$doc" ] || die "源目录里没有 .agents/$doc：$SRC_DIR"
+  done
+
+  local names=() d
+  for d in "$SRC_DIR/.agents/skills"/*/; do
+    [ -f "$d/SKILL.md" ] || continue
+    names+=("$(basename "$d")")
+  done
+  [ "${#names[@]}" -gt 0 ] || die "源目录里没有可安装的技能：$SRC_DIR/.agents/skills"
+
+  echo "源：$SRC_DIR"
+  echo "技能目录：$skills_dir"
+  if [ "$DRY_RUN" -eq 1 ]; then
+    [ -d "$skills_dir" ] || echo "[dry-run] 会创建技能目录：$skills_dir"
+    echo "[dry-run] 会安装技能：${names[*]}"
+    echo "[dry-run] 会安装共享文档：$SHARED_NAME/（协作原则.md、Checks.md、文档目录.md、方案与验证环境.md）"
+    echo "[dry-run] 未写入任何文件。"
+    return 0
+  fi
+
+  if [ -e "$skills_dir" ] && [ ! -d "$skills_dir" ]; then
+    die "技能目录不是目录：$skills_dir" 2
+  fi
+  command -v flock >/dev/null || die "安装需要 flock 来防止同时修改同一个技能目录"
+  mkdir -p -- "$skills_dir" || die "无法创建技能目录：$skills_dir"
+  skills_dir="$(cd "$skills_dir" && pwd -P)"
+  [ "$skills_dir" != "/" ] || die "拒绝把技能装到根目录" 2
+  case "$skills_dir/" in
+    "$SRC_DIR"/*) die "技能目录在源目录内部：$skills_dir" 2 ;;
+  esac
+
+  local entries=("$SHARED_NAME" "${names[@]}")
+  local stage
+  stage="$(mktemp -d -- "$skills_dir/.agents-install.XXXXXXXX")"
+  SKILLS_STAGE="$stage"
+  SKILLS_TARGET="$skills_dir"
+  SKILLS_ENTRIES=("${entries[@]}")
+  trap finish_skills EXIT
+
+  mkdir -p -- "$stage/new/$SHARED_NAME" "$stage/old"
+  local name
+  for name in "${names[@]}"; do
+    cp -a -- "$SRC_DIR/.agents/skills/$name" "$stage/new/$name" || die "复制技能失败：$name"
+  done
+  for doc in Checks.md 文档目录.md 方案与验证环境.md; do
+    cp -a -- "$SRC_DIR/.agents/$doc" "$stage/new/$SHARED_NAME/" || die "复制共享文档失败：$doc"
+  done
+  cp -a -- "$SRC_DIR/AGENTS.md" "$stage/new/$SHARED_NAME/协作原则.md" || die "复制协作原则失败"
+
+  # 改写链接：共享文档集中在 codeline-shared/，技能之间保持同级
+  sed -i \
+    -e 's#](\.\./\.\./Checks\.md#](../'"$SHARED_NAME"'/Checks.md#g' \
+    -e 's#](\.\./\.\./文档目录\.md#](../'"$SHARED_NAME"'/文档目录.md#g' \
+    -e 's#](\.\./\.\./方案与验证环境\.md#](../'"$SHARED_NAME"'/方案与验证环境.md#g' \
+    "$stage/new"/*/SKILL.md
+  sed -i 's#](skills/#](../#g' "$stage/new/$SHARED_NAME/Checks.md"
+  sed -i \
+    -e 's#](\.agents/skills/#](../#g' \
+    -e 's#](\.agents/文档目录\.md#](文档目录.md#g' \
+    "$stage/new/$SHARED_NAME/协作原则.md"
+
+  # 每个技能指向协作原则，任一技能被加载都能找到通用原则与共享文档
+  local pointer="通用协作原则与文档落点见 [协作原则](../$SHARED_NAME/协作原则.md)。"
+  local f
+  for f in "$stage/new"/*/SKILL.md; do
+    awk -v p="$pointer" '{print} /^---$/ && ++n == 2 {print ""; print p}' "$f" > "$f.tmp" && mv -- "$f.tmp" "$f"
+  done
+
+  if grep -RIn -e '\.\./\.\./' -e '\.agents/' --include='*.md' "$stage/new" >/dev/null; then
+    die "构建后的文档仍残留源目录布局的链接"
+  fi
+  local missing=0 md target base
+  while IFS= read -r md; do
+    base="$(dirname "$md")"
+    while IFS= read -r target; do
+      case "$target" in http*|mailto:*|\#*|'') continue ;; esac
+      target="${target%%#*}"
+      if [ ! -e "$base/$target" ]; then
+        echo "错误：$md 的链接目标不存在：$target" >&2
+        missing=1
+      fi
+    done < <(grep -oE '\]\([^)]+\)' "$md" | sed -E 's/^\]\(//; s/\)$//')
+  done < <(find "$stage/new" -type f -name '*.md')
+  [ "$missing" -eq 0 ] || die "生成的技能文档存在无效链接"
+
+  local backup="" e any=0
+  if [ "$DO_BACKUP" -eq 1 ]; then
+    for e in "${entries[@]}"; do
+      if skills_path_exists "$skills_dir/$e"; then any=1; fi
+    done
+    if [ "$any" -eq 1 ]; then
+      backup="$(mktemp -d -- "${TMPDIR:-/tmp}/agents-skill-backup-skills-XXXXXXXX")"
+      for e in "${entries[@]}"; do
+        if skills_path_exists "$skills_dir/$e"; then
+          cp -a -- "$skills_dir/$e" "$backup/" || die "备份失败：$skills_dir/$e"
+        fi
+      done
+      echo "已备份原有技能到：$backup"
+    fi
+  fi
+
+  for e in "${entries[@]}"; do
+    if skills_path_exists "$skills_dir/$e"; then
+      mv -T -- "$skills_dir/$e" "$stage/old/$e" || die "移动原技能失败：$skills_dir/$e"
+    fi
+    mv -T -- "$stage/new/$e" "$skills_dir/$e" || die "安装技能失败：$skills_dir/$e"
+  done
+  trap - EXIT
+  rm -rf -- "$stage"
+
+  echo
+  echo "安装完成"
+  echo "  技能：${names[*]}"
+  echo "  共享文档：$skills_dir/$SHARED_NAME/"
+  if [ -n "$backup" ]; then
+    echo "  备份：$backup"
+  else
+    echo "  备份：无（目标原本没有这些目录，或用了 --no-backup）"
+  fi
+  echo
+  echo "下一步：在智能体里正常提需求，技能按描述匹配后读取；通用原则在 $SHARED_NAME/协作原则.md。"
+}
+
 # ---------- 解析参数 ----------
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
     --dry-run) DRY_RUN=1 ;;
     --no-backup) DO_BACKUP=0 ;;
+    --skills-dir)
+      shift
+      if [ $# -eq 0 ]; then die "选项 --skills-dir 后面要写技能目录路径"; fi
+      SKILLS_DIR="$1"
+      ;;
+    --codex) SKILLS_DIR="${CODEX_HOME:-$HOME/.codex}/skills" ;;
+    --claude) SKILLS_DIR="$HOME/.claude/skills" ;;
     -p|--project)
       shift
       if [ $# -eq 0 ]; then die "选项 -p/--project 后面要写项目名"; fi
@@ -102,6 +275,13 @@ while [ $# -gt 0 ]; do
   shift
 done
 if [ $# -gt 0 ]; then TARGET="$1"; fi
+if [ -n "$SKILLS_DIR" ]; then
+  if [ -n "$PROJECT" ] || [ -n "$TARGET" ]; then
+    die "技能目录模式不能再给项目路径或项目名"
+  fi
+  install_skills "$SKILLS_DIR"
+  exit 0
+fi
 if [ -n "$PROJECT" ]; then
   if [ -n "$TARGET" ]; then
     die "目标路径和项目名只能给一个"
