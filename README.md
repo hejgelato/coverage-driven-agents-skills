@@ -132,7 +132,7 @@ Map IDs to actual targets through existing test entrypoints or a thin runner. Ou
 - `docs/覆盖缺口.md`: correct behavior is known, but specification or Check coverage is missing.
 - `docs/验证环境/环境缺口.md`: a required service, dataset, account, permission, driver, observation, or reset capability is missing.
 - `docs/待确认事项.md`: correct product behavior still requires a developer or product decision.
-- `docs/原则.md`: project core principles. People maintain it and the model only reads it; every skill reads it first when it exists and skips it otherwise.
+- `docs/不变量.md`: cross-function, cross-module invariants and architecture red lines. People maintain it and the model only reads it; every skill reads it first when it exists, and gaps, new entries, or conflicts are raised for a person to write.
 
 ## Installation
 
@@ -315,7 +315,7 @@ C/J 按 [Checks](.agents/Checks.md) 编写：写清对应的 AC、不变量或�
 - `docs/覆盖缺口.md` 记录正确行为已明确、仍缺规格或 Checks 的范围。
 - `docs/验证环境/环境缺口.md` 记录缺少的服务、数据、账号、权限、驱动、观察或重置能力。
 - `docs/待确认事项.md` 记录正确行为待裁决的范围。
-- `docs/原则.md` 记录项目核心原则，由人维护，模型只读不改；每个技能在它存在时先读，没有就跳过。
+- `docs/不变量.md` 记录跨功能、跨模块的不变量与架构红线，由人维护，模型只读不改；每个技能在它存在时先读，发现新增或冲突时提出来，由人写入。
 
 ## 安装
 
