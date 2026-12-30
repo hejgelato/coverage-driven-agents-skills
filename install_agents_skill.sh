@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # install_agents_skill.sh
-# 把工作成果-v2 按纯 skill 方式安装到智能体的技能目录（Codex / Claude / 任意 skills 目录）。
+# 把工作成果-v2 按纯 skill 方式安装到技能目录：系统技能目录或项目里的技能目录，装法相同。
 # 装 8 个技能目录和共享目录 codeline-shared/（协作原则.md、Checks.md、文档目录.md、方案与验证环境.md）。
 # 技能里的链接在安装时改写到该布局；每个技能的 SKILL.md 指向 codeline-shared/协作原则.md。
 # 覆盖前默认把原有同名技能备份到临时目录，支持 dry-run 预览；失败时恢复原状。
@@ -10,6 +10,7 @@
 #   ./install_agents_skill.sh --claude          # $HOME/.claude/skills
 #   ./install_agents_skill.sh --codex --claude  # 两个都装
 #   ./install_agents_skill.sh --skills-dir <目录>
+#   ./install_agents_skill.sh --skills-dir <项目>/.agents/skills  # 项目技能目录，布局相同
 #   ./install_agents_skill.sh --dry-run --codex
 #   ./install_agents_skill.sh -h
 #
@@ -31,7 +32,7 @@ usage() {
   install_agents_skill.sh --codex --claude
   install_agents_skill.sh --skills-dir <技能目录>
 
-把 8 个技能目录和共享目录 codeline-shared/ 装到智能体的技能目录，不写项目里的入口文件。
+把 8 个技能目录和共享目录 codeline-shared/ 装到技能目录。系统技能目录和项目里的技能目录装法相同；不写 AGENTS.md 等入口文件，项目入口由项目自己写。
 每个技能目录含 SKILL.md；共享目录含 协作原则.md、Checks.md、文档目录.md、方案与验证环境.md。
 
 选项:
@@ -47,6 +48,7 @@ usage() {
   ./install_agents_skill.sh --claude
   ./install_agents_skill.sh --codex --claude
   ./install_agents_skill.sh --skills-dir ~/.myagent/skills
+  ./install_agents_skill.sh --skills-dir <项目>/.agents/skills
 EOF
 }
 

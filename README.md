@@ -143,9 +143,10 @@ bash install_agents_skill.sh --codex     # ${CODEX_HOME:-~/.codex}/skills
 bash install_agents_skill.sh --claude    # ~/.claude/skills
 bash install_agents_skill.sh --codex --claude
 bash install_agents_skill.sh --skills-dir ~/.myagent/skills
+bash install_agents_skill.sh --skills-dir <project>/.agents/skills   # project-level, same layout
 ```
 
-Install into an agent's skills directory; the installer does not write AGENTS.md or other project files. Preview without writing:
+This workflow ships only skills: eight skill directories plus `codeline-shared/`. There is no `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md` entry file; a project writes its own. Installing into a system skills directory or a project's skills directory is the same. Preview without writing:
 
 ```bash
 bash install_agents_skill.sh --dry-run --codex
@@ -328,9 +329,10 @@ bash install_agents_skill.sh --codex     # ${CODEX_HOME:-~/.codex}/skills
 bash install_agents_skill.sh --claude    # ~/.claude/skills
 bash install_agents_skill.sh --codex --claude
 bash install_agents_skill.sh --skills-dir ~/.myagent/skills
+bash install_agents_skill.sh --skills-dir <项目>/.agents/skills   # 项目里，布局相同
 ```
 
-安装到智能体的技能目录，不写项目里的 `AGENTS.md` 等项目文件。只预览不写入：
+这套规范只交付 skill：8 个技能目录加 `codeline-shared/`，没有 `AGENTS.md`、`CLAUDE.md`、`GEMINI.md` 这类入口文件，项目入口由项目自己写。装到系统技能目录或项目里的技能目录都一样。只预览不写入：
 
 ```bash
 bash install_agents_skill.sh --dry-run --codex
