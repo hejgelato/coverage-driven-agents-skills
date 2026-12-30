@@ -99,7 +99,7 @@ Select representative conditions that change an allow/deny decision, final data 
 
 ## Development loop
 
-The current conversation is the main workflow. [.agents/协作原则.md](.agents/协作原则.md) indexes the skills to call by question type; there is no fixed step sequence, and the same skill can be reused as information changes.
+The current conversation is the main workflow. [协作原则](.agents/skills/craft-shared/协作原则.md) states the collaboration principles; there is no fixed step sequence — call the skill that matches the question at hand, and the same skill can be reused as information changes.
 
 The workflow targets small and medium projects whose verification environment can be built from scratch; for complex existing projects, start with `coverage-craft`, which costs more.
 
@@ -146,13 +146,13 @@ bash install_agents_skill.sh --skills-dir ~/.myagent/skills
 bash install_agents_skill.sh --skills-dir <project>/.agents/skills   # project-level, same layout
 ```
 
-This workflow ships only skills: eight skill directories plus `codeline-shared/`. There is no `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md` entry file; a project writes its own. Installing into a system skills directory or a project's skills directory is the same. Preview without writing:
+This workflow ships only skills: eight skill directories plus `craft-shared/`. There is no `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md` entry file; a project writes its own. Installing into a system skills directory or a project's skills directory is the same. Preview without writing:
 
 ```bash
 bash install_agents_skill.sh --dry-run --codex
 ```
 
-The installer places the eight skill directories plus `codeline-shared/` (with `协作原则.md`, `Checks.md`, `文档目录.md`, and `方案与验证环境.md`) into the skills directory; links are rewritten for that layout, and each skill's SKILL.md points to `协作原则.md`. Existing skills of the same name are backed up by default.
+The installer places the eight skill directories plus `craft-shared/` (with `协作原则.md`, `Checks.md`, `文档目录.md`, `方案与验证环境.md`, `架构设计与演进.md`, and `测试架构.md`) into the skills directory; each skill's SKILL.md points to `craft-shared/协作原则.md`. Existing skills of the same name are backed up by default.
 
 ## Usage
 
@@ -174,7 +174,7 @@ Taking over an old project and building a coverage baseline:
 Audit coverage for this project and fill the gaps in batches.
 ```
 
-Call other skills by question type as listed in [.agents/协作原则.md](.agents/协作原则.md).
+Call the skill that matches the question at hand; shared principles are in [.agents/skills/craft-shared/协作原则.md](.agents/skills/craft-shared/协作原则.md).
 
 ## Design principles
 
@@ -287,7 +287,7 @@ Checks 不能只是测试文件或文档里的一行。它们必须能在项目�
 
 ## 日常开发闭环
 
-当前对话是主流程。[协作原则](.agents/协作原则.md) 按问题索引要调用的 Skill，没有固定步骤顺序，同一个 Skill 可随新信息再次使用。
+当前对话是主流程。[协作原则](.agents/skills/craft-shared/协作原则.md) 说明通用协作原则；没有固定步骤顺序，按当前问题匹配调用 Skill，同一个 Skill 可随新信息再次使用。
 
 适用范围是小型到中型、验证环境可从零搭建的项目；复杂存量项目先用 `coverage-craft` 铺底，代价更高。
 
@@ -332,13 +332,13 @@ bash install_agents_skill.sh --skills-dir ~/.myagent/skills
 bash install_agents_skill.sh --skills-dir <项目>/.agents/skills   # 项目里，布局相同
 ```
 
-这套规范只交付 skill：8 个技能目录加 `codeline-shared/`，没有 `AGENTS.md`、`CLAUDE.md`、`GEMINI.md` 这类入口文件，项目入口由项目自己写。装到系统技能目录或项目里的技能目录都一样。只预览不写入：
+这套规范只交付 skill：8 个技能目录加 `craft-shared/`，没有 `AGENTS.md`、`CLAUDE.md`、`GEMINI.md` 这类入口文件，项目入口由项目自己写。装到系统技能目录或项目里的技能目录都一样。只预览不写入：
 
 ```bash
 bash install_agents_skill.sh --dry-run --codex
 ```
 
-安装器把 8 个技能目录加 `codeline-shared/`（含 `协作原则.md`、`Checks.md`、`文档目录.md`、`方案与验证环境.md`）装进技能目录，链接按该布局改写，每个技能的 `SKILL.md` 都指向 `协作原则.md`。默认备份目标原有的同名技能。
+安装器把 8 个技能目录加 `craft-shared/`（含 `协作原则.md`、`Checks.md`、`文档目录.md`、`方案与验证环境.md`、`架构设计与演进.md`、`测试架构.md`）装进技能目录，每个技能的 `SKILL.md` 指向 `craft-shared/协作原则.md`。默认备份目标原有的同名技能。
 
 ## 如何使用
 
@@ -348,7 +348,7 @@ bash install_agents_skill.sh --dry-run --codex
 对这个项目做覆盖盘点并分批铺底。   # 旧项目铺底
 ```
 
-其他场景按 [协作原则](.agents/协作原则.md) 的问题索引调用对应 Skill。
+其他场景按当前问题匹配调用对应 Skill，通用原则见 [协作原则](.agents/skills/craft-shared/协作原则.md)。
 
 ## 设计原则
 

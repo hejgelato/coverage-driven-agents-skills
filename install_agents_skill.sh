@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # install_agents_skill.sh
 # 把工作成果-v2 按纯 skill 方式安装到技能目录：系统技能目录或项目里的技能目录，装法相同。
-# 装 8 个技能目录和共享目录 codeline-shared/（协作原则.md、Checks.md、文档目录.md、方案与验证环境.md）。
-# 技能里的链接在安装时改写到该布局；每个技能的 SKILL.md 指向 codeline-shared/协作原则.md。
+# 装 8 个技能目录和共享目录 craft-shared/（协作原则、Checks、文档目录、方案与验证环境、架构设计与演进、测试架构）。
+# 源里的链接已是安装后的相对布局，直接复制；每个技能的 SKILL.md 指向 craft-shared/协作原则.md。
 # 覆盖前默认把原有同名技能备份到临时目录，支持 dry-run 预览；失败时恢复原状。
 #
 # 用法：
@@ -21,7 +21,8 @@ set -euo pipefail
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 DRY_RUN=0
 DO_BACKUP=1
-SHARED_NAME="codeline-shared"
+SHARED_NAME="craft-shared"
+LEGACY_NAMES=("codeline-shared")
 SKILLS_DIRS=()
 
 usage() {
@@ -32,8 +33,8 @@ usage() {
   install_agents_skill.sh --codex --claude
   install_agents_skill.sh --skills-dir <技能目录>
 
-把 8 个技能目录和共享目录 codeline-shared/ 装到技能目录。系统技能目录和项目里的技能目录装法相同；不写 AGENTS.md 等入口文件，项目入口由项目自己写。
-每个技能目录含 SKILL.md；共享目录含 协作原则.md、Checks.md、文档目录.md、方案与验证环境.md。
+把 8 个技能目录和共享目录 craft-shared/ 装到技能目录。系统技能目录和项目里的技能目录装法相同；不写 AGENTS.md 等入口文件，项目入口由项目自己写。
+每个技能目录含 SKILL.md；共享目录含 协作原则.md、Checks.md、文档目录.md、方案与验证环境.md、架构设计与演进.md、测试架构.md。
 
 选项:
   --codex             装到 ${CODEX_HOME:-$HOME/.codex}/skills
@@ -78,12 +79,8 @@ finish_skills() {
 # 按纯 skill 安装：8 个技能目录 + 共享文档目录，不写项目里的入口文件。
 install_skills() {
   local skills_dir="$1"
-  [ -f "$SRC_DIR/.agents/协作原则.md" ] || die "源目录里没有 .agents/协作原则.md：$SRC_DIR"
   [ -d "$SRC_DIR/.agents/skills" ] || die "源目录里没有 .agents/skills/：$SRC_DIR"
-  local doc
-  for doc in 协作原则.md Checks.md 文档目录.md 方案与验证环境.md; do
-    [ -f "$SRC_DIR/.agents/$doc" ] || die "源目录里没有 .agents/$doc：$SRC_DIR"
-  done
+  [ -f "$SRC_DIR/.agents/skills/$SHARED_NAME/协作原则.md" ] || die "源目录里没有 .agents/skills/$SHARED_NAME/协作原则.md：$SRC_DIR"
 
   local names=() d
   for d in "$SRC_DIR/.agents/skills"/*/; do
@@ -97,7 +94,7 @@ install_skills() {
   if [ "$DRY_RUN" -eq 1 ]; then
     [ -d "$skills_dir" ] || echo "[dry-run] 会创建技能目录：$skills_dir"
     echo "[dry-run] 会安装技能：${names[*]}"
-    echo "[dry-run] 会安装共享文档：$SHARED_NAME/（协作原则.md、Checks.md、文档目录.md、方案与验证环境.md）"
+    echo "[dry-run] 会安装共享文档：$SHARED_NAME/（协作原则.md、Checks.md、文档目录.md、方案与验证环境.md、架构设计与演进.md、测试架构.md）"
     echo "[dry-run] 未写入任何文件。"
     return 0
   fi
@@ -114,36 +111,26 @@ install_skills() {
   esac
 
   local entries=("$SHARED_NAME" "${names[@]}")
+  local legacy=() l
+  for l in "${LEGACY_NAMES[@]}"; do
+    if [ "$l" != "$SHARED_NAME" ] && skills_path_exists "$skills_dir/$l"; then
+      legacy+=("$l")
+    fi
+  done
   local stage
   stage="$(mktemp -d -- "$skills_dir/.agents-install.XXXXXXXX")"
   SKILLS_STAGE="$stage"
   SKILLS_TARGET="$skills_dir"
   SKILLS_ENTRIES=("${entries[@]}")
+  if [ "${#legacy[@]}" -gt 0 ]; then SKILLS_ENTRIES+=("${legacy[@]}"); fi
   trap finish_skills EXIT
 
-  mkdir -p -- "$stage/new/$SHARED_NAME" "$stage/old"
+  mkdir -p -- "$stage/new" "$stage/old"
   local name
   for name in "${names[@]}"; do
     cp -a -- "$SRC_DIR/.agents/skills/$name" "$stage/new/$name" || die "复制技能失败：$name"
   done
-  for doc in 协作原则.md Checks.md 文档目录.md 方案与验证环境.md; do
-    cp -a -- "$SRC_DIR/.agents/$doc" "$stage/new/$SHARED_NAME/" || die "复制共享文档失败：$doc"
-  done
-
-  # 改写链接：共享文档集中在 codeline-shared/，技能之间保持同级
-  sed -i \
-    -e 's#](\.\./\.\./Checks\.md#](../'"$SHARED_NAME"'/Checks.md#g' \
-    -e 's#](\.\./\.\./文档目录\.md#](../'"$SHARED_NAME"'/文档目录.md#g' \
-    -e 's#](\.\./\.\./方案与验证环境\.md#](../'"$SHARED_NAME"'/方案与验证环境.md#g' \
-    "$stage/new"/*/SKILL.md
-  sed -i 's#](skills/#](../#g' "$stage/new/$SHARED_NAME/Checks.md" "$stage/new/$SHARED_NAME/协作原则.md"
-
-  # 每个技能指向协作原则，任一技能被加载都能找到通用原则与共享文档
-  local pointer="通用协作原则与文档落点见 [协作原则](../$SHARED_NAME/协作原则.md)；项目根有 \`docs/不变量.md\` 时先读它（不变量与架构红线，人维护，模型只读不改），没有就跳过。"
-  local f
-  for f in "$stage/new"/*/SKILL.md; do
-    awk -v p="$pointer" '{print} /^---$/ && ++n == 2 {print ""; print p}' "$f" > "$f.tmp" && mv -- "$f.tmp" "$f"
-  done
+  cp -a -- "$SRC_DIR/.agents/skills/$SHARED_NAME" "$stage/new/$SHARED_NAME" || die "复制共享文档失败：$SHARED_NAME"
 
   if grep -RIn -e '\.\./\.\./' -e '\.agents/' --include='*.md' "$stage/new" >/dev/null; then
     die "构建后的文档仍残留源目录布局的链接"
@@ -184,6 +171,11 @@ install_skills() {
     fi
     mv -T -- "$stage/new/$e" "$skills_dir/$e" || die "安装技能失败：$skills_dir/$e"
   done
+  if [ "${#legacy[@]}" -gt 0 ]; then
+    for e in "${legacy[@]}"; do
+      mv -T -- "$skills_dir/$e" "$stage/old/$e" || die "移除旧共享文档失败：$skills_dir/$e"
+    done
+  fi
   trap - EXIT
   rm -rf -- "$stage"
 
