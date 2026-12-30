@@ -71,6 +71,8 @@ Specifications must not merely describe isolated requirements. Together, they ex
 
 Checks must be executable in the project's registered verification environment and capable of distinguishing correct behavior from incorrect behavior. C/J reference the relevant acceptance criteria or risks and describe what the check proves when needed. Find the test target, driver, and assertions through the runner by check ID. Read execution evidence from the current runner output or logs.
 
+Checks protect business capabilities and contracts, not the concrete implementation of one version of the code: assertions state observable results, so rewriting the implementation keeps the check IDs and still fails on wrong behavior.
+
 A green runner is execution evidence, not proof that the coverage or assertions are good.
 
 ## Four perspectives for coverage review
@@ -270,6 +272,8 @@ Coverage-Driven Agents SKILLs 把验证从开发末尾的一次临时动作，�
 ### 可运行 Checks 覆盖
 
 Checks 不能只是测试文件或文档里的一行。它们必须能在项目登记的验证环境中执行，并能区分正确行为和错误行为。runner 变绿只是执行证据，不能替代覆盖 Review、断言 Review 和规格对账。
+
+检查保护业务能力和契约，不锁某一版代码的写法：断言写可观察结果，实现重写时编号延续，仍能因错误实现失败。
 
 ## 覆盖复查的四个视角
 
