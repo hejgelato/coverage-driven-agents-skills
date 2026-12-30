@@ -31,8 +31,8 @@ usage() {
   install_agents_skill.sh --codex --claude
   install_agents_skill.sh --skills-dir <技能目录>
 
-把 8 个技能目录和共享目录 codeline-shared/ 装到智能体的技能目录，不写 AGENTS.md、CLAUDE.md、GEMINI.md 和 .agents/。
-每个技能目录含 SKILL.md；共享目录含 协作原则.md（来自 AGENTS.md）、Checks.md、文档目录.md、方案与验证环境.md。
+把 8 个技能目录和共享目录 codeline-shared/ 装到智能体的技能目录，不写项目里的入口文件。
+每个技能目录含 SKILL.md；共享目录含 协作原则.md、Checks.md、文档目录.md、方案与验证环境.md。
 
 选项:
   --codex             装到 ${CODEX_HOME:-$HOME/.codex}/skills
@@ -73,13 +73,13 @@ finish_skills() {
   exit "$status"
 }
 
-# 按纯 skill 安装：8 个技能目录 + 共享文档目录，不写 AGENTS.md 等入口文件。
+# 按纯 skill 安装：8 个技能目录 + 共享文档目录，不写项目里的入口文件。
 install_skills() {
   local skills_dir="$1"
-  [ -f "$SRC_DIR/AGENTS.md" ] || die "源目录里没有 AGENTS.md：$SRC_DIR"
+  [ -f "$SRC_DIR/.agents/协作原则.md" ] || die "源目录里没有 .agents/协作原则.md：$SRC_DIR"
   [ -d "$SRC_DIR/.agents/skills" ] || die "源目录里没有 .agents/skills/：$SRC_DIR"
   local doc
-  for doc in Checks.md 文档目录.md 方案与验证环境.md; do
+  for doc in 协作原则.md Checks.md 文档目录.md 方案与验证环境.md; do
     [ -f "$SRC_DIR/.agents/$doc" ] || die "源目录里没有 .agents/$doc：$SRC_DIR"
   done
 
@@ -124,10 +124,9 @@ install_skills() {
   for name in "${names[@]}"; do
     cp -a -- "$SRC_DIR/.agents/skills/$name" "$stage/new/$name" || die "复制技能失败：$name"
   done
-  for doc in Checks.md 文档目录.md 方案与验证环境.md; do
+  for doc in 协作原则.md Checks.md 文档目录.md 方案与验证环境.md; do
     cp -a -- "$SRC_DIR/.agents/$doc" "$stage/new/$SHARED_NAME/" || die "复制共享文档失败：$doc"
   done
-  cp -a -- "$SRC_DIR/AGENTS.md" "$stage/new/$SHARED_NAME/协作原则.md" || die "复制协作原则失败"
 
   # 改写链接：共享文档集中在 codeline-shared/，技能之间保持同级
   sed -i \
@@ -135,11 +134,7 @@ install_skills() {
     -e 's#](\.\./\.\./文档目录\.md#](../'"$SHARED_NAME"'/文档目录.md#g' \
     -e 's#](\.\./\.\./方案与验证环境\.md#](../'"$SHARED_NAME"'/方案与验证环境.md#g' \
     "$stage/new"/*/SKILL.md
-  sed -i 's#](skills/#](../#g' "$stage/new/$SHARED_NAME/Checks.md"
-  sed -i \
-    -e 's#](\.agents/skills/#](../#g' \
-    -e 's#](\.agents/文档目录\.md#](文档目录.md#g' \
-    "$stage/new/$SHARED_NAME/协作原则.md"
+  sed -i 's#](skills/#](../#g' "$stage/new/$SHARED_NAME/Checks.md" "$stage/new/$SHARED_NAME/协作原则.md"
 
   # 每个技能指向协作原则，任一技能被加载都能找到通用原则与共享文档
   local pointer="通用协作原则与文档落点见 [协作原则](../$SHARED_NAME/协作原则.md)；项目根有 \`docs/不变量.md\` 时先读它（不变量与架构红线，人维护，模型只读不改），没有就跳过。"

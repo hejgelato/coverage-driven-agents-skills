@@ -99,7 +99,7 @@ Select representative conditions that change an allow/deny decision, final data 
 
 ## Development loop
 
-The current conversation is the main workflow. [AGENTS.md](AGENTS.md) indexes the skills to call by question type; there is no fixed step sequence, and the same skill can be reused as information changes.
+The current conversation is the main workflow. [.agents/协作原则.md](.agents/协作原则.md) indexes the skills to call by question type; there is no fixed step sequence, and the same skill can be reused as information changes.
 
 The workflow targets small and medium projects whose verification environment can be built from scratch; for complex existing projects, start with `coverage-craft`, which costs more.
 
@@ -151,7 +151,7 @@ Install into an agent's skills directory; the installer does not write AGENTS.md
 bash install_agents_skill.sh --dry-run --codex
 ```
 
-The installer places the eight skill directories plus `codeline-shared/` (with `协作原则.md` built from AGENTS.md, `Checks.md`, `文档目录.md`, and `方案与验证环境.md`) into the skills directory; links are rewritten for that layout, and each skill's SKILL.md points to `协作原则.md`. Existing skills of the same name are backed up by default.
+The installer places the eight skill directories plus `codeline-shared/` (with `协作原则.md`, `Checks.md`, `文档目录.md`, and `方案与验证环境.md`) into the skills directory; links are rewritten for that layout, and each skill's SKILL.md points to `协作原则.md`. Existing skills of the same name are backed up by default.
 
 ## Usage
 
@@ -173,7 +173,7 @@ Taking over an old project and building a coverage baseline:
 Audit coverage for this project and fill the gaps in batches.
 ```
 
-Call other skills by question type as listed in [AGENTS.md](AGENTS.md).
+Call other skills by question type as listed in [.agents/协作原则.md](.agents/协作原则.md).
 
 ## Design principles
 
@@ -286,7 +286,7 @@ Checks 不能只是测试文件或文档里的一行。它们必须能在项目�
 
 ## 日常开发闭环
 
-当前对话是主流程。[AGENTS.md](AGENTS.md) 按问题索引要调用的 Skill，没有固定步骤顺序，同一个 Skill 可随新信息再次使用。
+当前对话是主流程。[协作原则](.agents/协作原则.md) 按问题索引要调用的 Skill，没有固定步骤顺序，同一个 Skill 可随新信息再次使用。
 
 适用范围是小型到中型、验证环境可从零搭建的项目；复杂存量项目先用 `coverage-craft` 铺底，代价更高。
 
@@ -336,7 +336,7 @@ bash install_agents_skill.sh --skills-dir ~/.myagent/skills
 bash install_agents_skill.sh --dry-run --codex
 ```
 
-安装器把 8 个技能目录加 `codeline-shared/`（含由 `AGENTS.md` 生成的 `协作原则.md`、`Checks.md`、`文档目录.md`、`方案与验证环境.md`）装进技能目录，链接按该布局改写，每个技能的 `SKILL.md` 都指向 `协作原则.md`。默认备份目标原有的同名技能。
+安装器把 8 个技能目录加 `codeline-shared/`（含 `协作原则.md`、`Checks.md`、`文档目录.md`、`方案与验证环境.md`）装进技能目录，链接按该布局改写，每个技能的 `SKILL.md` 都指向 `协作原则.md`。默认备份目标原有的同名技能。
 
 ## 如何使用
 
@@ -346,7 +346,7 @@ bash install_agents_skill.sh --dry-run --codex
 对这个项目做覆盖盘点并分批铺底。   # 旧项目铺底
 ```
 
-其他场景按 [AGENTS.md](AGENTS.md) 的问题索引调用对应 Skill。
+其他场景按 [协作原则](.agents/协作原则.md) 的问题索引调用对应 Skill。
 
 ## 设计原则
 

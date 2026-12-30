@@ -20,7 +20,7 @@ You may not, without prior written permission from the copyright holder:
 6. claim that this project or a derivative version is your original work;
 7. use the name Coverage-Driven Agents or the original author's identity to imply endorsement.
 
-These restrictions apply to the workflow itself, including `AGENTS.md`, `.agents/`, `install_agents_skill.sh`, the documentation, and substantial portions or recognizable derivatives of those materials.
+These restrictions apply to the workflow itself, including `.agents/`, `install_agents_skill.sh`, the documentation, and substantial portions or recognizable derivatives of those materials.
 
 ## Public projects
 
