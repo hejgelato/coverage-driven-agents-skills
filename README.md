@@ -71,13 +71,15 @@ Specifications must not merely describe isolated requirements. Together, they ex
 
 Checks must be executable in the project's registered verification environment and capable of distinguishing correct behavior from incorrect behavior. C/J reference the relevant acceptance criteria or risks and describe what the check proves when needed. Find the test target, driver, and assertions through the runner by check ID. Read execution evidence from the current runner output or logs.
 
-Checks protect business capabilities and contracts, not the concrete implementation of one version of the code: assertions state observable results, so rewriting the implementation keeps the check IDs and still fails on wrong behavior.
+Before adding a check, answer: what error do existing checks miss, and how will the new one observe it? Reuse existing evidence when it suffices; fill gaps with scenarios or assertions first. Business tests must survive equivalent refactoring: assertions state observable results, so rewriting the implementation keeps the check IDs and still fails on wrong behavior. Long-lived architecture constraints may be verified separately.
 
 A green runner is execution evidence, not proof that the coverage or assertions are good.
 
 ## Four perspectives for coverage review
 
 Coverage cannot be evaluated without first answering: **What does this project actually contain that needs to be specified and verified?**
+
+Read one real business path through to its final outcome and side effects (entry → authoritative rule → state → side effect → final outcome), and check the five uniqueness rules in [架构设计与演进](.agents/skills/craft-shared/架构设计与演进.md#五条唯一性): one core responsibility per module, one authoritative implementation per business rule, one authoritative maintainer per business state, one execution entry per business side effect, one clear scope and lifecycle per temporary state. Two places owning the same responsibility are a gap. The four perspectives below only find gaps: evidence may be shared across them, and there is no need to build a test for each perspective.
 
 ### E — Execution entrypoints
 
@@ -103,31 +105,33 @@ The current conversation is the main workflow. [协作原则](.agents/skills/cra
 
 The workflow targets small and medium projects whose verification environment can be built from scratch; for complex existing projects, start with `coverage-craft`, which costs more.
 
-Collect constraints before choosing a plan: read what the project already records in documents, code, and contracts, then ask a person about the business and technical architecture elements those sources do not answer. Questions come with a default assumption and its consequence; unanswered questions continue with an explicit assumption marked pending. Answers land in R/AC, invariants, or ADRs, so they are not asked again. Small changes ask only the affected one or two questions.
+Read the affected function path through before changing code: start at the entry and read registration, call chain, rule ownership, data reads and writes, external interactions, and final outcome; locate modules and handoffs through the [architecture map](.agents/skills/craft-shared/架构设计与演进.md#架构地图) and check other writers with the five uniqueness rules. Keyword hits are clues, not coverage. Cross-module changes, shared rules, state, contracts, refactoring, or unclear impact must be read through; a local reversible change may read only the relevant parts and state its scope. Write the path, ownership, and unread areas in a few lines as the basis for change and review.
+
+Ask a person only when missing information would change the product result, touch an invariant or red line, or leave a significant trade-off — give the concrete scenario, suggestion, and consequence, and continue the rest of the work. Answers land in R/AC, invariants, or ADRs, so they are not asked again; unanswered points continue as explicit pending assumptions.
 
 When a plan is shown to a person, write three parts separately: the confirmed basis (from requirements, specifications, contracts, and code), pending assumptions, and the approach with its cost. Put the assumptions first and list only those whose failure would change the plan; mark pending assumptions and continue the rest of the work.
 
-The workflow does not assume that a person reads the documents. A decision needed from a person is put in the conversation with the scenario, default assumption, and consequence; the person's answer is written back by the model; delivery conclusions appear in the conversation message instead of pointing to documents.
+Decisions needed from a person are put in the conversation with the scenario, suggestion, and consequence; the person's answer is written back by the model. Delivery conclusions appear in the conversation message — details may be linked, but a person must not have to read a document to know the result.
 
 Keep formal specifications, contracts, ADRs, and Checks in their permanent paths on the Git development branch; plans, reviews, and handoffs stay in the conversation or PR. Rules derived from confirmed rules state their basis; derivations without a direct basis are marked pending and confirmed by a person before delivery.
 
-Checks run in the registered verification environment and the full entrypoint covers every registered item. Delivery states which scope passed, failed, or was blocked, and lists new derivations, rejected candidates, and remaining risks for human confirmation.
+Checks run in the registered verification environment and the full entrypoint covers every registered item. Delivery reports the actual results and evidence boundary, states assumptions that affect the conclusion, trade-offs, remaining risks, and where to re-verify, and records unresolved items, missing runs, and environment gaps at the document locations.
 
-Bug fixing classifies the defect, scans for the same class along that category, and raises architectural causes with options and cost for a human decision instead of special-casing around them.
+Bug fixing classifies the defect, scans for the same class along that category, and raises architectural causes with options and cost for a human decision instead of special-casing around them. When the root cause is one responsibility owned in several places, converge it to a single owner rather than patching both places, and propose an architecture change when necessary.
 
 ## Existing-project baseline
 
-`coverage-craft` covers old projects: start from goals, confirmed rules, contracts, invariants, and historical defects, then use [Checks](.agents/Checks.md) to look for gaps from entrypoints, data, handoffs, and representative behavior. Trace required behavior to R/AC, C/J, the actual assertions, and the full entrypoint, and record missing specifications, assertions, runner wiring, and verification conditions at the document locations. The developer triggers it explicitly; a stock-take may report findings only, while baseline work fills the gaps in batches and runs the project's standard unit tests and full Checks.
+`coverage-craft` covers old projects: start from goals and historical defects, prioritizing high-loss, recurring, and multi-entry shared business paths. Use the five uniqueness rules to find bypasses and duplicated decisions, compare the [architecture map](.agents/skills/craft-shared/架构设计与演进.md#架构地图) with actual call chains for missed modules and handoffs, and audit [test ownership](.agents/skills/craft-shared/测试架构.md#测试归属与运行) — whether per-module tests are scattered, duplicated, or cannot run independently, and whether both sides of a handoff can find the relevant checks. Check real entries, assertions, and run records against [Checks](.agents/skills/craft-shared/Checks.md); coverage is judged by the different errors it can catch, and evidence referenced from several places counts once. Prefer to find business errors that can still happen while tests are all green, saying which step is bypassed or which result nobody checks. Record missing specifications, assertions, runner wiring, and verification conditions per [项目文档目录](.agents/skills/craft-shared/文档目录.md). The developer triggers it explicitly; a stock-take may report findings only, while baseline work fills the gaps in batches and runs the project's standard unit tests and full Checks.
 
 ## Verification environment and runners
 
 Run standard unit tests with the project's test tools. Run system Checks and journeys in the registered verification environment with the necessary services, accounts, data, observation points, and reset procedures.
 
-Write C/J as [Checks](.agents/Checks.md) describes: each states the acceptance criterion, invariant, or risk it protects, the observed result, and the boundary of what it proves. C/J use six-digit IDs unique across the project (C000001, J000001).
+Write C/J as [Checks](.agents/skills/craft-shared/Checks.md) describes: each states the acceptance criterion, invariant, or risk it protects, the observed result, and the boundary of what it proves. C/J use six-digit IDs unique across the project (C000001, J000001).
 
-Check intensity is tiered by blast radius rather than line count; when unsure, take the higher tier and explain why at delivery. Light (single file, no contract change, reversible) needs one C that fails for this change, with no new J and no index or gap edits. Medium (shared module, cross-entrypoint, state change) needs the affected C plus one J and the affected scope run. Heavy (contract, permission, existing data, migration, concurrency, irreversible) needs the full C/J, trusted counterexamples, and an independent review as review-craft describes.
+Check intensity is chosen by risk, reversibility, and impact scope — never by file count; when risk is unclear, check the impact first and raise the tier when still unsure. Local and reversible changes without a contract change need one C that catches this change; existing coverage needs nothing new. Cross-entrypoint, shared-logic, or state changes need the affected C plus at least one related J. Architecture, shared contracts, permissions, migration, existing data, concurrency, or irreversible operations need the full C/J, trusted counterexamples, and an independent review as review-craft describes.
 
-Map IDs to actual targets through existing test entrypoints or a thin runner. Output shows the planned IDs, each actual result, and the missing range; assertion failures, environment blockers, and execution errors are distinguished. Delivery must include that summary block: planned IDs, per-check results, and the summary line. A delivery without the block is not a delivery. Zero execution, missing results, failures, or blockers mean the round cannot report pass. Checks run sequentially by default.
+Map IDs to actual targets through existing test entrypoints or a thin runner. Reuse existing run records and reconcile planned IDs, per-check results, and missing runs; each item counts once. Distinguish passed, assertion failure, execution error, environment blocked, intentionally skipped, and missing result. Skipping states the reason and recovery condition; blocked items stay in the expected scope. For a small task, one sentence saying what was verified and the result suffices, and existing IDs can be cited directly; for bulk runs, keep per-item records and report the scope, summary, anomalous IDs, and evidence entry. Being loadable does not mean executed; a passing run only proves the results covered by the actual assertions. Zero execution, failures, errors, blockers, or missing results cannot be reported as all-passed. A passing run does not grant release permission; release follows the project's release standard. Checks run sequentially by default.
 
 ## Gaps remain visible
 
@@ -135,6 +139,7 @@ Map IDs to actual targets through existing test entrypoints or a thin runner. Ou
 - `docs/验证环境/环境缺口.md`: a required service, dataset, account, permission, driver, observation, or reset capability is missing.
 - `docs/待确认事项.md`: correct product behavior still requires a developer or product decision.
 - `docs/不变量.md`: cross-function, cross-module invariants and architecture red lines. People maintain it and the model only reads it; every skill reads it first when it exists, and gaps, new entries, or conflicts are raised for a person to write.
+- `docs/架构/架构地图.md`: current architecture navigation — modules, responsibilities, code entrypoints, dependencies, core paths, authoritative ownership, and test entrypoints; updated with changes and verified along real call chains when used.
 
 ## Installation
 
@@ -188,7 +193,7 @@ requirement → project fact → implementation → executable evidence
 
 ### Make invisible omissions measurable
 
-Review entrypoints, data constraints, handoffs, and representative behavior from the specifications and actual code. Then check whether existing C/J exercise those scenarios and assert the expected outcomes.
+Read the affected function path before changing it; keyword hits are clues, not coverage. Locate modules and handoffs through the architecture map (`docs/架构/架构地图.md`), review entrypoints, data constraints, handoffs, and representative behavior along a real business path, and check the five uniqueness rules. Then check whether existing C/J exercise those scenarios and assert the expected outcomes.
 
 ### Specifications that explain the system, not just the ticket
 
@@ -196,7 +201,7 @@ A good specification does more than restate a request. It connects the request t
 
 ### Tests that prove something, not runners that merely turn green
 
-The workflow asks whether a Check drives the intended condition, passes through the real production responsibility point, observes the correct result, and fails when the implementation is wrong. Executed counts, runner behavior, mocks, fixtures, and assertions are reviewed so that “green” means evidence rather than ceremony.
+The workflow asks whether a Check drives the intended condition, passes through the real production responsibility point, observes the correct result, and fails when the implementation is wrong. Executed counts, runner behavior, mocks, fixtures, and assertions are reviewed so that “green” means evidence rather than ceremony. Each new check first answers which error existing checks miss and how it will observe it; tests must survive equivalent refactoring, and assertions that only lock an old implementation are deleted rather than kept to please a rewrite.
 
 ### A controlled environment makes autonomous verification possible
 
@@ -212,7 +217,7 @@ Unknown product decisions, missing coverage, environment limitations, `FAIL`, an
 
 ### Quality compounds over time
 
-Specifications, Checks, runners, and environment documentation are long-lived assets. Every completed task improves the next agent’s starting point, reduces repeated investigation, and makes future changes safer instead of accumulating more undocumented behavior.
+Specifications, the architecture map, Checks, runners, and environment documentation are long-lived assets. Every completed task improves the next agent’s starting point, reduces repeated investigation, and makes future changes safer instead of accumulating more undocumented behavior.
 
 ### High coverage without process explosion
 
@@ -274,9 +279,11 @@ Coverage-Driven Agents SKILLs 把验证从开发末尾的一次临时动作，�
 
 Checks 不能只是测试文件或文档里的一行。它们必须能在项目登记的验证环境中执行，并能区分正确行为和错误行为。runner 变绿只是执行证据，不能替代覆盖 Review、断言 Review 和规格对账。
 
-检查保护业务能力和契约，不锁某一版代码的写法：断言写可观察结果，实现重写时编号延续，仍能因错误实现失败。
+新增检查前先回答：现有检查漏掉什么错误，用什么观察？能复用就复用，有缺口优先补场景或断言。业务测试应允许等价重构：断言写可观察结果，实现重写时编号延续，仍能因错误实现失败。长期架构约束可单独验证。
 
 ## 覆盖复查的四个视角
+
+先沿一条真实业务路径追到终态和副作用（入口 → 权威规则 → 状态 → 副作用 → 终态），核对[五条唯一性](.agents/skills/craft-shared/架构设计与演进.md#五条唯一性)——一个模块，一个明确的核心职责；一个业务规则，一个权威实现；一个业务状态，一个权威维护者；一种业务副作用，一个统一执行入口；一个临时状态，一个明确的作用域和生命周期。两处负责同一职责就是缺口。下面四个视角只用来查漏：可共用证据，无需逐维建测。
 
 - **E—执行入口：** API、页面、CLI、定时任务、消息消费者、worker、脚本、线程和协程等能独立开始业务执行的位置。
 - **D—数据与约束：** 数据库表和关键字段、状态、归属、金额数量、唯一性、幂等、版本、时间、缓存、索引、文件及全部有意义的读写点。
@@ -291,36 +298,39 @@ Checks 不能只是测试文件或文档里的一行。它们必须能在项目�
 
 适用范围是小型到中型、验证环境可从零搭建的项目；复杂存量项目先用 `coverage-craft` 铺底，代价更高。
 
-确定做法前先收集约束：能从文档、代码、契约查到的先查，查不到的业务与技术架构要素再按 [plan-craft](.agents/skills/plan-craft/SKILL.md) 问人。每题带默认假设与后果；答不上来时用显式假设继续并标为待确认。答案落盘到 R/AC、不变量或 ADR，不再重复问。小改动只问相关的 1–2 条。
+改动前先读通受影响的功能路径：从入口读注册、调用链、规则归属、数据读写、外部交互和终态；用 [架构地图](.agents/skills/craft-shared/架构设计与演进.md#架构地图) 定位模块与交接点，并用五条唯一性反查其他写入者。关键字命中只是线索。跨模块、共享规则、状态、契约、重构或影响不明时必须读通；局部可逆的小改可只读相关片段并说明范围。读完用几行写下路径、职责与未读处，作为改动和复查的依据。
+
+只有缺失信息会改变产品结果、触及红线或留下重大取舍时才问人，给出具体场景、建议和后果，继续不受影响的工作。答案落盘到 R/AC、不变量或 ADR，不再重复问；未答之处作为显式假设标为待确认继续推进。
 
 给人看方案时把三类信息分开写：已确认的依据（来自需求、规格、契约、代码）、待确认假设、做法与代价。假设排在前面，只列不成立就会改变方案的那几条；待确认的假设标出来，继续其余工作，交付前汇总确认。
 
-不假定人读文档。需要人决定的，把场景、默认假设和后果直接写在对话里；人的回答由模型落盘；交付结论以对话消息呈现，不用“详见文档”代替。
+需要人决定的事项直接写在对话里（场景、建议、后果），人的回答由模型落盘；交付结论以对话消息完整呈现，详细记录可以链接，但不能让人读文档才知道结果。
 
 正式规格、契约、ADR 和 Checks 在 Git 开发分支的正式路径原地维护；方案、复查和交接留在会话或 PR。从已确认规则推出的新规则标明依据，没有直接依据的推导标为待确认，交付前由人确认。
 
-检查在登记的验证环境运行，全量入口覆盖所有登记项。交付说明哪些范围通过、失败或受阻，并列出本轮新增推导、被放弃的候选、剩余风险与代价，由人确认。
+检查在登记的验证环境运行，全量入口覆盖所有登记项。交付汇报实际结果和证据边界，说明影响结论的假设、取舍、遗留风险和补验入口；未决事项、缺跑和环境缺口按文档目录登记。
 
-修 Bug 时按类别归类缺陷、沿该类别查同类，并把架构层面的根因连同选项和代价交人决定，不用特判绕过去。
+修 Bug 时按类别归类缺陷、沿该类别查同类，并把架构层面的根因连同选项和代价交人决定，不用特判绕过去。根因是同一职责多处负责时，把职责收敛到唯一归属，不在两处分别打补丁；有必要时提出修改架构。
 
 ## 旧项目铺底
 
-`coverage-craft` 负责旧项目：从目标、已确认规则、契约、不变量和历史缺陷出发，按 [Checks](.agents/Checks.md) 从入口、数据、交接和代表行为查漏。把应有行为追到 R/AC、C/J、实际断言和全量入口，按 [项目文档目录](.agents/文档目录.md) 登记缺规格、缺断言、漏接 runner 和缺验证条件。由开发者显式触发：盘点可以只报告发现，铺底时按缺口分批补齐并运行项目标准单测和全量 Checks。
+`coverage-craft` 负责旧项目：从用户目标和历史缺陷出发，优先查高损失、易复发和多入口共用的业务路径。按五条唯一性查绕行与重复决策，对照 [架构地图](.agents/skills/craft-shared/架构设计与演进.md#架构地图) 与实际调用链查漏掉的模块和交接路径，盘点[测试归属](.agents/skills/craft-shared/测试架构.md#测试归属与运行)（专属测试是否散落、重复或无法独立运行，交接双方能否找到相关检查）。沿 [Checks](.agents/skills/craft-shared/Checks.md) 核对真实入口、断言和运行记录；按能发现的不同错误判断覆盖，多处引用同一证据只算一次；优先找测试全绿仍可能发生的业务错误，说明哪一步被绕过或哪个结果无人检查。按[项目文档目录](.agents/skills/craft-shared/文档目录.md) 登记缺规格、缺断言、漏接 runner 和缺验证条件。由开发者显式触发：盘点可以只报告发现，铺底时按缺口分批补齐并运行项目标准单测和全量 Checks。
 
 ## 验证环境、runner 与缺口
 
 项目标准单测用项目测试工具。系统 Checks 和旅程在登记的验证环境执行，按需要准备服务、账号、数据、观察和重置条件。
 
-C/J 按 [Checks](.agents/Checks.md) 编写：写清对应的 AC、不变量或风险、观察结果及证明边界。C/J 用六位编号（C000001、J000001），全项目唯一。
+C/J 按 [Checks](.agents/skills/craft-shared/Checks.md) 编写：写清对应的 AC、不变量或风险、观察结果及证明边界。C/J 用六位编号（C000001、J000001），全项目唯一。
 
-检查强度按爆炸半径分档，不看行数；拿不准就升档，并在交付时说明理由。轻档（单文件、不改契约、可逆）需 1 条能因这次改动失败的 C，不新增 J，不动规格索引，也不为此新增登记；中档（碰共享模块、跨入口、有状态变化）需受影响范围的 C 加 1 条 J，并跑受影响范围；重档（契约、权限、存量数据、迁移、并发、不可逆）需全套 C/J、可信反例，并按 review-craft 独立复查。
+检查强度按风险、可恢复性和影响范围选档，文件数量不决定强度；风险不明先查影响，仍不明时升档。局部可逆且不改契约：需一条能抓住本次错误的 C，已有覆盖无需新建；跨入口、共享逻辑或状态变化：需受影响的 C 和至少一条相关 J；架构、共享契约、权限、迁移、存量数据、并发或不可逆操作：需全套 C/J、可信反例和独立复查（见 review-craft）。
 
-由现有测试入口或薄 runner 把编号对应到实际目标。输出能查到计划编号、逐项结果和缺跑范围；区分业务断言失败、环境受阻和执行故障。交付必须给出汇总块：计划编号、逐项结果、汇总行；没贴块的交付不算交付。零执行、缺结果或存在失败、受阻时，整轮不能报通过。Checks 默认顺序执行。
+由现有测试入口或薄 runner 把编号对应到实际目标。复用现有运行记录，对账计划编号、逐项结果与缺跑项，每项只计一次；区分通过、断言失败、执行错误、环境受阻、主动跳过和缺结果。跳过写明理由和恢复条件，受阻保留在应验范围。小任务一句话说明验了什么、结果如何，已有编号可直接引用；批量运行保留逐项记录，汇报范围、汇总、异常编号和证据入口。能加载不代表已执行，执行通过也只证明实际断言覆盖的结果。零执行、失败、错误、受阻或缺结果均不能报全通过；放行另按项目发布标准判断，测试结果不授予发布权限。Checks 默认顺序执行。
 
 - `docs/覆盖缺口.md` 记录正确行为已明确、仍缺规格或 Checks 的范围。
 - `docs/验证环境/环境缺口.md` 记录缺少的服务、数据、账号、权限、驱动、观察或重置能力。
 - `docs/待确认事项.md` 记录正确行为待裁决的范围。
 - `docs/不变量.md` 记录跨功能、跨模块的不变量与架构红线，由人维护，模型只读不改；每个技能在它存在时先读，发现新增或冲突时提出来，由人写入。
+- `docs/架构/架构地图.md` 记录当前架构导航（模块、职责、代码入口、依赖、核心路径、权威归属、测试入口），随改动同步，使用时沿实际调用链核实。
 
 ## 安装
 
@@ -364,7 +374,7 @@ bash install_agents_skill.sh --dry-run --codex
 
 ### 让原本看不见的遗漏变得可以衡量
 
-从规格和实际代码核对入口、数据约束、交接和代表行为，再查 C/J 是否实际驱动对应场景并判断正确结果。
+改动前先读通受影响的功能路径；关键字命中只是线索。用 `docs/架构/架构地图.md` 定位模块和交接点，沿真实业务路径核对入口、数据约束、交接和代表行为，并核对五条唯一性；再查 C/J 是否实际驱动对应场景并判断正确结果。
 
 ### 规格要解释系统，而不只是复述工单
 
@@ -372,7 +382,7 @@ bash install_agents_skill.sh --dry-run --codex
 
 ### 要能拦住错误，而不只是让 runner 变绿
 
-这套流程会检查一条 Check 是否真正驱动了目标条件、是否经过生产代码中承担规则的责任点、是否观察了正确结果，以及恢复错误实现后是否真的失败。
+这套流程会检查一条 Check 是否真正驱动了目标条件、是否经过生产代码中承担规则的责任点、是否观察了正确结果，以及恢复错误实现后是否真的失败。新增检查前先回答「现有检查漏掉什么错误，怎样观察到？」；业务测试应允许等价重构，只锁旧写法的断言会被删除，而不是为凑用例保留。
 
 实际执行数、runner 包装、mock、fixture、断言和观察点都会进入 Review。这样“绿色”才代表取得了证据，而不是测试仪式已经走完。
 
@@ -396,7 +406,7 @@ Checks 在登记的验证环境中运行，环境提供明确的服务、账号�
 
 ### 工程资产会随着每次开发持续增值
 
-规格、Checks、runner 和验证环境不是一次性任务材料，而是后续 Agent 可以持续复用的长期资产。
+规格、架构地图、Checks、runner 和验证环境不是一次性任务材料，而是后续 Agent 可以持续复用的长期资产。
 
 每完成一个任务，下一次工作的起点都会更清楚：重复调查更少、遗漏更容易发现、回归验证更可靠。项目不会随着 AI 修改越来越难理解，而会持续积累可信知识和自动化证据。
 
