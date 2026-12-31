@@ -203,6 +203,10 @@ A good specification does more than restate a request. It connects the request t
 
 The workflow asks whether a Check drives the intended condition, passes through the real production responsibility point, observes the correct result, and fails when the implementation is wrong. Executed counts, runner behavior, mocks, fixtures, and assertions are reviewed so that “green” means evidence rather than ceremony. Each new check first answers which error existing checks miss and how it will observe it; tests must survive equivalent refactoring, and assertions that only lock an old implementation are deleted rather than kept to please a rewrite.
 
+### Minimal sufficient implementation
+
+Before adding state, configuration, abstraction, locks, or compatibility branches, first see whether clearer ownership, data isolation, or a smaller shared scope removes the problem; weigh the original risk, added maintenance cost, and failure scope. Reuse by calling functions or delegating to collaborators instead of inheriting a whole class; keep logic in a single function while it stays clear; composition does not introduce a framework, service, or process. If new mechanisms keep being added to fix problems those mechanisms themselves introduced, return to the original requirement and revisit the design, keeping the boundaries of permissions, data isolation, transaction safety, and irreversible operations. In review, ask: remove the new mechanism — which business scenario fails, which constraint breaks? If neither, delete it.
+
 ### A controlled environment makes autonomous verification possible
 
 Checks run in a registered verification environment with known services, accounts, representative data, reset procedures, substitutes, and resource isolation. The purpose is not merely to avoid production. It is to let agents safely and repeatedly run automated verification, reproduce failures, inspect data, and obtain comparable evidence without waiting for a developer to perform manual steps.
@@ -385,6 +389,10 @@ bash install_agents_skill.sh --dry-run --codex
 这套流程会检查一条 Check 是否真正驱动了目标条件、是否经过生产代码中承担规则的责任点、是否观察了正确结果，以及恢复错误实现后是否真的失败。新增检查前先回答「现有检查漏掉什么错误，怎样观察到？」；业务测试应允许等价重构，只锁旧写法的断言会被删除，而不是为凑用例保留。
 
 实际执行数、runner 包装、mock、fixture、断言和观察点都会进入 Review。这样“绿色”才代表取得了证据，而不是测试仪式已经走完。
+
+### 最小充分实现
+
+引入状态、配置、抽象、锁或兼容分支前，先看能否通过明确职责、隔离数据或缩小共享范围消除问题，权衡原风险、新增的维护成本和故障影响范围。复用优先调用函数或委托给协作对象，不继承整套行为；一个函数能说清楚就直接写；组合不引入框架、独立服务或进程。如果不断需要增加机制来解决自身引入的问题，回到原始需求重新审视设计，同时守住权限、数据隔离、交易安全和不可逆操作的边界。复查时问：拿掉新增机制，哪个业务场景会失败、哪条约束会被破坏？都不能就删除。
 
 ### 受控验证环境让 Agent 真正具备自主验证能力
 
