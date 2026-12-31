@@ -1,9 +1,9 @@
 ---
 name: review-craft
-description: "审查实际差异、架构边界、需求或测试质量，给出有触发路径和证据的发现。"
+description: "代码审查（review）、架构复核或检查测试质量时，核对实际差异、业务路径与证据。"
 ---
 
-同一任务首次使用 craft 时读[协作原则](../craft-shared/协作原则.md)。
+同一任务首次使用 craft 时读[协作原则与技能导航](../craft-shared/协作原则.md)。
 
 # 复核实际差异
 

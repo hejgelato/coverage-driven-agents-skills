@@ -1,9 +1,9 @@
 ---
 name: intent-craft
-description: "需求含糊、用户补充或纠正预期时，校准目标、边界和 R / AC。"
+description: "梳理需求、补充或纠正业务预期时，明确目标、边界和验收标准（R / AC）。"
 ---
 
-同一任务首次使用 craft 时读[协作原则](../craft-shared/协作原则.md)。
+同一任务首次使用 craft 时读[协作原则与技能导航](../craft-shared/协作原则.md)。
 
 # 校准意图
 

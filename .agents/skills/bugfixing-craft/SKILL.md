@@ -1,9 +1,9 @@
 ---
 name: bugfixing-craft
-description: "调查业务偏差、测试异常或反复出现的缺陷，定位根因并验证修复。"
+description: "排查异常、修复 bug 或调查测试失败、反复回归时，定位根因并验证修复。"
 ---
 
-同一任务首次使用 craft 时读[协作原则](../craft-shared/协作原则.md)。
+同一任务首次使用 craft 时读[协作原则与技能导航](../craft-shared/协作原则.md)。
 
 # 定位偏差
 

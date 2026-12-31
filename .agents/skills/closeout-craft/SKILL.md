@@ -1,9 +1,9 @@
 ---
 name: closeout-craft
-description: "交付、提交或交接前核对需求、实现、验证证据和遗留事项。"
+description: "提交、合并、推送、上线或交接前，核对版本、需求、实现、验证证据和遗留事项。"
 ---
 
-同一任务首次使用 craft 时读[协作原则](../craft-shared/协作原则.md)。
+同一任务首次使用 craft 时读[协作原则与技能导航](../craft-shared/协作原则.md)。
 
 # 收尾与交接
 
